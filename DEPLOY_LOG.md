@@ -1,24 +1,13 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
-## 🚀 [v1.041] - 24/11/2026 18:38
-* **Mô tả:** --help
-* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
-
----
-
-## 🚀 [v1.040] - 21/11/2026 13:22
-* **Mô tả:** Fix-loi-khong-cuon-duoc-modal-chinh-sua-va-them-nhan-su
-* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
-
----
-
-## 🚀 [v1.039] - 21/11/2026 13:10
-* **Mô tả:** Tich-hop-co-che-cham-theo-ca-truc-tiep-vao-Ghi-nhan-va-Vi-pham
+## 🚀 [v1.042] - 04/12/2026 15:02
+* **Mô tả:** \
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
 
 ---
 
 ## 🚀 [v1.038] - 20/11/2026 15:10
+* **Mô tả:** \
 * **Mô tả:**
   * **Thiết kế lại khung tiêu đề phân nhóm phòng ban (`Option1StaffView`):**
     * Loại bỏ kiểu bo tròn viên thuốc lớn (`rounded-3xl`), chuyển sang khung chữ nhật vuông vắn, sắc nét và hiện đại (`rounded-xl` / `rounded-lg`).

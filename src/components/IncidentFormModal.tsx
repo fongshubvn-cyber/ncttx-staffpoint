@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Staff, Question, DepartmentLine, IncidentRecord, IncidentType, SeverityLevel, ParameterConfig, AuthUser } from '../types';
+import { Staff, Question, DepartmentLine, IncidentRecord, IncidentType, SeverityLevel, ParameterConfig, AuthUser, EvaluationCategory } from '../types';
 import { isManagementRole, isSystemAdmin, generateTicketCode, getIncidentDisplayCode } from '../utils/calculator';
-import { initialPolicyRules } from '../data/seedData';
+import { initialPolicyRules, initialEvaluationCategories } from '../data/seedData';
 import {
   Trophy, Megaphone, Gift, Info, CheckCircle2, ShieldCheck, UserCheck, Search, Check, X,
   ShieldAlert, ClipboardCheck, BookOpen, AlertTriangle, Award, Copy,
-  User, Users, Calendar, Clock, MapPin, RefreshCw, Building2
+  User, Users, Calendar, Clock, MapPin, RefreshCw, Building2, ChevronDown, ChevronUp, Tag
 } from 'lucide-react';
 import { initialShifts } from '../data/initialShifts';
 import { ShiftGroup, fetchAndParseShiftWorkbook, DEFAULT_SHIFT_SHEET_URL } from '../services/shiftService';
@@ -128,6 +128,13 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
     ? params.policyRules
     : initialPolicyRules;
 
+  const categoriesList: EvaluationCategory[] = useMemo(() => {
+    const raw = (params?.evaluationCategories && params.evaluationCategories.length > 0)
+      ? params.evaluationCategories
+      : initialEvaluationCategories;
+    return raw.filter(c => c.active !== false);
+  }, [params?.evaluationCategories]);
+
   // Form State: 3 phân hệ độc lập: 'ghi_nhan' | 'vi_pham' | 'noi_quy'
   const isInitialPolicy = initialType === 'noi_quy';
   const isInitialGhiNhan = initialType === 'ghi_nhan';
@@ -136,9 +143,9 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
   const [type, setType] = useState<IncidentType>(initialType || 'vi_pham');
   const [reporterId, setReporterId] = useState<string>(currentUser?.id || staffList[0]?.id || '');
   const [targetId, setTargetId] = useState<string>(initialTargetId || staffList[1]?.id || staffList[0]?.id || '');
-  const [criteriaScope, setCriteriaScope] = useState<string>('Chung'); // 'Chung', 'Department', 'Management', or 'Boundary'
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
+  const [showSubCriteriaRef, setShowSubCriteriaRef] = useState<boolean>(false);
   const [policyRuleId, setPolicyRuleId] = useState<string>(() => (policyRulesList[0]?.id || 'NQ01'));
-  const [selectedKeyword, setSelectedKeyword] = useState<string>('all');
   const [submittedSuccess, setSubmittedSuccess] = useState<IncidentRecord | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -293,8 +300,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         if (firstRule) {
           setPolicyRuleId(firstRule.id);
           setTitle(`[${firstRule.code}] ${firstRule.title}`);
-          setDescription(firstRule.description);
         }
+        setDescription('');
       } else if (initialType === 'ghi_nhan') {
         setFormCategory('work');
         setWorkEvalMode('plus');
@@ -310,7 +317,9 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         setDescription('');
       }
 
-      setSelectedKeyword('all');
+      setSelectedCategoryId('');
+      setQuestionId('');
+      setShowSubCriteriaRef(false);
       setSearchCriteriaTerm('');
       setSubmittedSuccess(null);
     }
@@ -382,100 +391,62 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
       ? 'vi_pham'
       : 'ghi_nhan';
 
-  // Dynamically filter questions based on Scope & Target's Department & Management Role
-  const availableQuestions = questions.filter(q => {
-    // 1. Phân loại chuẩn xác: Khi ghi nhận CHỈ HIỆN tiêu chí ghi nhận, và ngược lại
-    if (currentEvalType === 'vi_pham' && q.measurementType !== 'vi phạm') return false;
-    if (currentEvalType === 'ghi_nhan' && q.measurementType !== 'ghi nhận') return false;
+  // Danh sách Category hiển thị phù hợp theo Thể loại (Ghi nhận / Vi phạm) & Đối tượng
+  const visibleCategories = useMemo(() => {
+    return categoriesList.filter(cat => {
+      if (currentEvalType === 'ghi_nhan') {
+        if (cat.isBoundary) return false;
+        if (cat.applicableTypes && !cat.applicableTypes.includes('ghi_nhan')) return false;
+      } else if (currentEvalType === 'vi_pham') {
+        if (cat.applicableTypes && !cat.applicableTypes.includes('vi_pham')) return false;
+      }
+      // Ngạch Quản lý chỉ hiện khi đối tượng là Quản lý hoặc đang đánh giá Theo Ca
+      if (cat.pillar === 'mgmt' && targetMode === 'individual' && !isTargetManager) {
+        return false;
+      }
+      return true;
+    });
+  }, [categoriesList, currentEvalType, targetMode, isTargetManager]);
 
-    // 2. Phân loại theo phạm vi tiêu chí
-    const isRG = (
-      q.groupCode.startsWith('RG') ||
-      q.id.startsWith('RG') ||
-      q.category === 'Ranh giới' ||
-      (q.groupName && q.groupName.toUpperCase().includes('RANH GIỚI'))
-    );
+  const selectedCategory = useMemo(
+    () => visibleCategories.find(c => c.id === selectedCategoryId) || null,
+    [visibleCategories, selectedCategoryId]
+  );
 
-    // CRITICAL: RG sẽ không nằm trong Khung chung vì nó nằm trong "Ranh giới không thoả hiệp"
-    if (criteriaScope === 'Boundary') {
-      return isRG;
+  // Tự động bỏ chọn nếu Category đang chọn không còn hợp lệ khi đổi đối tượng / thể loại
+  useEffect(() => {
+    if (selectedCategoryId && !visibleCategories.some(c => c.id === selectedCategoryId)) {
+      setSelectedCategoryId('');
+      setQuestionId('');
     }
-
-    // RG tuyệt đối KHÔNG thuộc Khung chung, Chuyên môn, hay Quản lý
-    if (isRG) {
-      return false;
-    }
-
-    if (criteriaScope === 'Chung') {
-      return (
-        (q.category === 'Chung' || q.groupCode.startsWith('VH') || q.groupCode.startsWith('TC') || q.groupCode.startsWith('NL')) &&
-        !q.groupCode.startsWith('Q')
-      );
-    } else if (criteriaScope === 'Department') {
-      // Must match Target Staff's or Shift's specific Department Line!
-      const activeLine = (targetMode === 'shift' && currentShift) ? currentShift.department : targetStaff?.line;
-      return (
-        q.lineId === activeLine ||
-        (activeLine && q.scope && q.scope.toLowerCase().includes(activeLine.toLowerCase())) ||
-        q.groupCode.startsWith('B') || q.groupCode.startsWith('C') || q.groupCode.startsWith('N') ||
-        q.groupCode.startsWith('HC') || q.groupCode.startsWith('PC')
-      );
-    } else if (criteriaScope === 'Management') {
-      return q.groupCode.startsWith('Q') || (q.scope && (q.scope.includes('Trưởng') || q.scope.includes('Quản lý')));
-    }
-    return true;
-  });
+  }, [visibleCategories, selectedCategoryId]);
 
   const [searchCriteriaTerm, setSearchCriteriaTerm] = useState<string>('');
 
-  const filteredPolicyRules = policyRulesList.filter(rule => {
-    if (rule.active === false) return false;
-    if (selectedKeyword === 'all') return true;
-    const kw = INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword);
-    if (!kw || kw.matchWords.length === 0) return true;
-    const targetText = `${rule.code} ${rule.title} ${rule.description} ${rule.category}`;
-    return matchesKeywordWordBoundary(targetText, kw.matchWords);
-  });
-
-  const handleSelectKeyword = (kwId: string) => {
-    setSelectedKeyword(kwId);
-    setSearchCriteriaTerm('');
-    if (formCategory === 'policy' && kwId !== 'all') {
-      const kw = INCIDENT_KEYWORDS.find(k => k.id === kwId);
-      if (kw) {
-        const matched = policyRulesList.filter(rule => {
-          if (rule.active === false) return false;
-          const targetText = `${rule.code} ${rule.title} ${rule.description} ${rule.category}`;
-          return matchesKeywordWordBoundary(targetText, kw.matchWords);
-        });
-        if (matched.length > 0) {
-          const first = matched[0];
-          setPolicyRuleId(first.id);
-          setTitle(`[${first.code}] ${first.title}`);
-          setDescription(first.description);
-        }
+  // Các tiêu chí chi tiết tham khảo thuộc Category đang chọn (KHÔNG bắt buộc chọn)
+  const categoryReferenceQuestions = useMemo(() => {
+    if (!selectedCategory) return [];
+    const codesSet = new Set((selectedCategory.groupCodes || []).map(g => g.toUpperCase()));
+    return questions.filter(q => {
+      const qGroup = (q.groupCode || '').toUpperCase();
+      if (!codesSet.has(qGroup)) return false;
+      if (searchCriteriaTerm.trim()) {
+        const term = searchCriteriaTerm.toLowerCase().trim();
+        return (
+          q.id.toLowerCase().includes(term) ||
+          q.groupCode.toLowerCase().includes(term) ||
+          (q.groupName && q.groupName.toLowerCase().includes(term)) ||
+          q.text.toLowerCase().includes(term)
+        );
       }
-    }
-  };
+      return true;
+    });
+  }, [selectedCategory, questions, searchCriteriaTerm]);
 
-  const filteredAvailableQuestions = availableQuestions.filter(q => {
-    if (selectedKeyword !== 'all') {
-      const kw = INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword);
-      if (kw && kw.matchWords.length > 0) {
-        const qText = `${q.id} ${q.groupCode} ${q.groupName} ${q.text} ${q.scope || ''}`;
-        const hasMatch = matchesKeywordWordBoundary(qText, kw.matchWords);
-        if (!hasMatch) return false;
-      }
-    }
-    if (!searchCriteriaTerm) return true;
-    const term = searchCriteriaTerm.toLowerCase().trim();
-    return (
-      q.id.toLowerCase().includes(term) ||
-      q.groupCode.toLowerCase().includes(term) ||
-      (q.groupName && q.groupName.toLowerCase().includes(term)) ||
-      q.text.toLowerCase().includes(term)
-    );
-  });
+  const activePolicyRules = useMemo(
+    () => policyRulesList.filter(rule => rule.active !== false),
+    [policyRulesList]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -506,28 +477,28 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
     const isPolicy = formCategory === 'policy';
     const isMinusWork = formCategory === 'work' && workEvalMode === 'minus';
 
-    // Bắt buộc bước 5: Phải chọn tiêu chí (với Đánh giá công việc) hoặc điều khoản (với Nội quy)
-    if (!isPolicy && !questionId) {
-      alert('⚠️ Bước 5 là bắt buộc: Vui lòng chọn tiêu chí đánh giá từ danh sách!');
+    // Bắt buộc bước 4: Phải chọn Category đánh giá (với Đánh giá công việc) hoặc Category Nội quy (với Nội quy)
+    if (!isPolicy && !selectedCategory) {
+      alert('⚠️ Bước 4 là bắt buộc: Vui lòng bấm chọn 1 Category đánh giá!');
       return;
     }
     if (isPolicy && !policyRuleId) {
-      alert('⚠️ Bước 5 là bắt buộc: Vui lòng chọn điều khoản nội quy vi phạm!');
+      alert('⚠️ Bước 4 là bắt buộc: Vui lòng chọn 1 mục Nội quy vi phạm!');
       return;
     }
 
-    // Bắt buộc bước 6: Phải nhập nội dung chi tiết
+    // Bắt buộc bước 5: Phải nhập ghi chú chi tiết (Note)
     if (!description.trim()) {
-      alert('⚠️ Bước 6 là bắt buộc: Vui lòng nhập nội dung chi tiết diễn biến sự việc hoặc lỗi vi phạm!');
+      alert('⚠️ Bước 5 là bắt buộc: Vui lòng nhập ghi chú chi tiết (Note) về diễn biến sự việc!');
       return;
     }
 
     const reporter = staffList.find(s => s.id === reporterId);
     const target = staffList.find(s => s.id === targetId);
-    const selectedQ = questions.find(q => q.id === questionId);
+    const selectedQ = questionId ? questions.find(q => q.id === questionId) : undefined;
     const selectedPolicyRule = policyRulesList.find(r => r.id === policyRuleId);
 
-    const isBoundaryRecord = !isPolicy && (criteriaScope === 'Boundary' || (selectedQ && selectedQ.groupCode.startsWith('RG')));
+    const isBoundaryRecord = !isPolicy && Boolean(selectedCategory?.isBoundary || (selectedQ && selectedQ.groupCode.startsWith('RG')));
 
     // Configured Points from Parameters
     const recMin = params?.recMinorPoints ?? 0.5;
@@ -547,19 +518,31 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
 
     const recordType: IncidentType = isPolicy ? 'noi_quy' : (isMinusWork ? 'vi_pham' : 'ghi_nhan');
 
+    const cleanNote = description.trim();
+    const shortNote = cleanNote.length > 68 ? `${cleanNote.substring(0, 68)}...` : cleanNote;
     let formattedTitle = title;
     if (isPolicy) {
       formattedTitle = selectedPolicyRule
         ? `[${selectedPolicyRule.code}] ${selectedPolicyRule.title}`
         : (title || 'Vi phạm nội quy');
-    } else {
-      const autoTitle = selectedQ ? selectedQ.text : (description.length > 50 ? `${description.substring(0, 50)}...` : description);
+    } else if (selectedCategory) {
+      const detailLabel = selectedQ ? selectedQ.text : shortNote;
       if (isBoundaryRecord) {
-        formattedTitle = isMinusWork ? `[RANH GIỚI ĐỎ ⚠️] ${autoTitle}` : `[KHEN THƯỞNG RANH GIỚI 🌟] ${autoTitle}`;
+        formattedTitle = `[RANH GIỚI ĐỎ ⚠️] ${selectedCategory.name}: ${detailLabel}`;
       } else {
-        formattedTitle = isMinusWork ? `[NHẮC NHỞ CHUYÊN MÔN 📢] ${autoTitle}` : autoTitle;
+        formattedTitle = `[${selectedCategory.icon} ${selectedCategory.name}] ${detailLabel}`;
       }
+    } else {
+      formattedTitle = shortNote;
     }
+
+    const resolvedGroupCode = isPolicy
+      ? (selectedPolicyRule?.code || 'NQ')
+      : (selectedQ ? selectedQ.groupCode : (selectedCategory?.groupCodes?.[0] || selectedCategory?.id || undefined));
+
+    const resolvedCategoryId = isPolicy ? selectedPolicyRule?.id : selectedCategory?.id;
+    const resolvedCategoryName = isPolicy ? selectedPolicyRule?.category : selectedCategory?.name;
+    const resolvedPillar = isPolicy ? undefined : (selectedCategory?.pillar || 'general');
 
     const now = new Date();
     const realtimeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')} ${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear()}`;
@@ -602,7 +585,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
             policyPenaltyPoints: isPolicy ? (selectedPolicyRule ? selectedPolicyRule.penaltyPoints : 5) : undefined,
             questionId: !isPolicy ? (questionId || undefined) : undefined,
             policyRuleId: isPolicy ? (policyRuleId || undefined) : undefined,
-            groupCode: isPolicy ? (selectedPolicyRule?.code || 'NQ') : (selectedQ ? selectedQ.groupCode : isBoundaryRecord ? 'RG1' : undefined),
+            categoryId: resolvedCategoryId,
+            categoryName: resolvedCategoryName,
+            targetPillar: resolvedPillar,
+            groupCode: resolvedGroupCode,
             imageUrl: imagePreview || undefined,
           };
         });
@@ -619,6 +605,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         });
         setTitle('');
         setDescription('');
+        setSelectedCategoryId('');
+        setQuestionId('');
         setImagePreview(null);
       } else {
         const generated = generateTicketCode(recordType, now, existingIncidents || []);
@@ -634,7 +622,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
           targetRole: target ? target.role : 'Nhân sự',
           questionId: !isPolicy ? (questionId || undefined) : undefined,
           policyRuleId: isPolicy ? (policyRuleId || undefined) : undefined,
-          groupCode: isPolicy ? (selectedPolicyRule?.code || 'NQ') : (selectedQ ? selectedQ.groupCode : isBoundaryRecord ? 'RG1' : undefined),
+          categoryId: resolvedCategoryId,
+          categoryName: resolvedCategoryName,
+          targetPillar: resolvedPillar,
+          groupCode: resolvedGroupCode,
           title: formattedTitle,
           description,
           severity: mappedSeverity,
@@ -656,6 +647,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         setSubmittedBatchInfo(null);
         setTitle('');
         setDescription('');
+        setSelectedCategoryId('');
+        setQuestionId('');
         setImagePreview(null);
       }
     } catch (err) {
@@ -882,10 +875,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                       setFormCategory('work');
                       setWorkEvalMode('plus');
                       setType('ghi_nhan');
-                      if (criteriaScope === 'Boundary') setCriteriaScope('Chung');
+                      setSelectedCategoryId('');
                       setQuestionId('');
+                      setShowSubCriteriaRef(false);
                       setTitle('');
-                      setDescription('');
                     }}
                     className={`p-2.5 sm:p-3 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${formCategory === 'work' && workEvalMode === 'plus'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/30'
@@ -909,9 +902,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                       setFormCategory('work');
                       setWorkEvalMode('minus');
                       setType('vi_pham');
+                      setSelectedCategoryId('');
                       setQuestionId('');
+                      setShowSubCriteriaRef(false);
                       setTitle('');
-                      setDescription('');
                     }}
                     className={`p-2.5 sm:p-3 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${formCategory === 'work' && workEvalMode === 'minus'
                       ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/30'
@@ -938,7 +932,6 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                       if (firstRule) {
                         setPolicyRuleId(firstRule.id);
                         setTitle(`[${firstRule.code}] ${firstRule.title}`);
-                        setDescription(firstRule.description);
                       }
                     }}
                     className={`p-2.5 sm:p-3 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${formCategory === 'policy'
@@ -1186,152 +1179,72 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                 )}
               </div>
 
-              {/* Quick Keyword Group Filter (Nhóm Từ Khóa Gợi Ý Nhanh) */}
-              <div className="space-y-1.5 p-3 rounded-2xl bg-[#EDEAE3]/70 border border-emerald-900/10">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                  <span className="flex items-center gap-1.5">
-                    <span className="font-extrabold text-[#1B4332]">🏷️ Nhóm Từ Khóa Gợi Ý:</span>
-                    {selectedKeyword !== 'all' && (
-                      <span className="text-[10px] bg-[#1B4332] text-[#52B788] px-2 py-0.5 rounded-full font-black">
-                        {INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword)?.name}
-                      </span>
-                    )}
-                  </span>
-                  {selectedKeyword !== 'all' && (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectKeyword('all')}
-                      className="text-[10px] text-emerald-800 hover:text-emerald-950 font-bold underline cursor-pointer"
-                    >
-                      ✕ Xem tất cả
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                  {INCIDENT_KEYWORDS.map((kw) => {
-                    const isSelected = selectedKeyword === kw.id;
-                    return (
-                      <button
-                        key={kw.id}
-                        type="button"
-                        onClick={() => handleSelectKeyword(kw.id)}
-                        className={`shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1 border ${isSelected
-                          ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-sm ring-2 ring-[#2D6A4F]/30 scale-102'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-emerald-50/70 hover:border-emerald-300'
-                          }`}
-                      >
-                        <span>{kw.icon}</span>
-                        <span>{kw.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {selectedKeyword !== 'all' && (
-                  <p className="text-[10px] text-[#2D6A4F] font-medium italic pt-0.5">
-                    💡 {INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword)?.description}
-                  </p>
-                )}
-              </div>
-
-              {/* 4 & 5. SELECT CRITERIA (BIÊN BẢN NỘI QUY (100đ) VS ĐÁNH GIÁ CÔNG VIỆC (5.0đ)) */}
+              {/* 4. CHỌN CATEGORY ĐÁNH GIÁ NHANH (1 CHẠM - KHÔNG CẦN TÌM TỪNG MỤC) */}
               {formCategory === 'policy' ? (
-                /* DÀNH CHO NỘI QUY: HIỂN THỊ CÁC NỘI QUY (HỖ TRỢ LỌC TỪ KHÓA) */
+                /* DÀNH CHO NỘI QUY: HIỂN THỊ CÁC CATEGORY NỘI QUY CHỌN NHANH */
                 <div className="space-y-3 p-3.5 bg-amber-50/70 border border-amber-300 rounded-2xl">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <label className="block text-amber-950 font-extrabold font-heading text-xs flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4 text-amber-700" />
-                      <span>4. Chọn Điều Khoản Nội Quy Lao Động (Thang 100đ)</span>
+                      <BookOpen className="w-4 h-4 text-amber-700 shrink-0" />
+                      <span>4. Chọn Category Nội Quy Vi Phạm (Quỹ 100đ) <span className="text-rose-500">*</span></span>
                     </label>
-                    <span className="text-[10px] text-amber-900 font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200">
-                      {filteredPolicyRules.length} Quy định {selectedKeyword !== 'all' ? 'phù hợp' : ''}
+                    <span className="text-[10px] text-amber-900 font-bold bg-white px-2 py-0.5 rounded-full border border-amber-200 shrink-0">
+                      {activePolicyRules.length} nhóm
                     </span>
                   </div>
 
-                  {/* Quick Clickable Suggestions for Policy Rules when keyword selected */}
-                  {selectedKeyword !== 'all' && filteredPolicyRules.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-[10px] font-bold text-rose-800 uppercase">
-                        Quy định khớp từ khóa "{INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword)?.name}":
-                      </p>
-                      <div className="space-y-1 max-h-36 overflow-y-auto">
-                        {filteredPolicyRules.map(r => (
-                          <button
-                            key={r.id}
-                            type="button"
-                            onClick={() => {
-                              setPolicyRuleId(r.id);
-                              setTitle(`[${r.code}] ${r.title}`);
-                              setDescription(r.description);
-                            }}
-                            className={`w-full text-left p-2 rounded-xl border text-xs transition-all cursor-pointer flex items-start justify-between gap-2 ${policyRuleId === r.id
-                              ? 'bg-rose-100 border-rose-400 text-rose-950 font-bold shadow-xs'
-                              : 'bg-white border-rose-200 text-slate-700 hover:bg-rose-50'
-                              }`}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-[10px] font-black px-1.5 py-0.2 rounded bg-rose-200 text-rose-900">{r.code}</span>
-                                <span className="text-[11px] font-extrabold line-clamp-1">{r.title}</span>
-                              </div>
-                              <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{r.description}</p>
-                            </div>
-                            <span className="shrink-0 font-mono text-[10px] font-black text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
-                              -{r.penaltyPoints}đ
+                  {/* Grid các Category Nội quy 1 chạm */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {activePolicyRules.map((rule) => {
+                      const isSelected = policyRuleId === rule.id;
+                      return (
+                        <button
+                          key={rule.id}
+                          type="button"
+                          onClick={() => {
+                            setPolicyRuleId(rule.id);
+                            setTitle(`[${rule.code}] ${rule.title}`);
+                          }}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
+                            isSelected
+                              ? 'bg-amber-500 text-white border-amber-600 shadow-md ring-2 ring-amber-400/40'
+                              : 'bg-white border-amber-200/90 text-slate-800 hover:bg-amber-100/60 hover:border-amber-400'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 w-full">
+                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${
+                              isSelected ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-900'
+                            }`}>
+                              {rule.code}
                             </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${
+                              isSelected ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            }`}>
+                              -{rule.penaltyPoints}đ
+                            </span>
+                          </div>
+                          <div className="text-[11px] font-extrabold leading-tight line-clamp-2 mt-0.5">
+                            {rule.category}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <select
-                    value={policyRuleId}
-                    onChange={(e) => {
-                      const rId = e.target.value;
-                      setPolicyRuleId(rId);
-                      const r = policyRulesList.find(item => item.id === rId);
-                      if (r) {
-                        setTitle(`[${r.code}] ${r.title}`);
-                        setDescription(r.description);
-                      }
-                    }}
-                    className="w-full p-2.5 bg-white border border-rose-300 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
-                  >
-                    <option value="">-- Chọn Điều Khoản Quy Định Vi Phạm --</option>
-                    {(filteredPolicyRules.length > 0 ? filteredPolicyRules : policyRulesList).map((rule) => (
-                      <option key={rule.id} value={rule.id}>
-                        [{rule.code}] {rule.title} (Trừ -{rule.penaltyPoints}đ • Mức {rule.severity})
-                      </option>
-                    ))}
-                  </select>
-
-                  {/* Selected Rule Detail Box */}
+                  {/* Chi tiết nội quy đang chọn để đối chiếu */}
                   {policyRulesList.find(r => r.id === policyRuleId) && (
-                    <div className="p-3 bg-white rounded-xl border border-rose-200 space-y-1.5 text-xs">
+                    <div className="p-3 bg-white rounded-xl border border-amber-200 space-y-1 text-xs">
                       {(() => {
                         const rule = policyRulesList.find(r => r.id === policyRuleId)!;
                         return (
                           <>
-                            <div className="flex items-center justify-between font-extrabold text-rose-950 flex-wrap gap-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span>📋 [{rule.code}] {rule.title}</span>
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${rule.track === 'Pháp quy & Kỷ luật'
-                                  ? 'bg-rose-100 text-rose-800 border border-rose-300'
-                                  : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                                  }`}>
-                                  {rule.track === 'Pháp quy & Kỷ luật' ? '🔴 Ngạch 1: Pháp quy' : '🟢 Ngạch 2: Văn hóa'}
-                                </span>
-                              </div>
-                              <span className="px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-mono font-black text-[11px]">
-                                -{rule.penaltyPoints}đ Nội quy
+                            <div className="flex items-center justify-between font-extrabold text-amber-950 flex-wrap gap-1">
+                              <span>📋 [{rule.code}] {rule.title}</span>
+                              <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white font-mono font-black text-[10px]">
+                                -{rule.penaltyPoints}đ Quỹ 100đ
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-600 leading-relaxed font-medium">{rule.description}</p>
-                            <div className="text-[10px] text-rose-800 font-semibold pt-1 border-t border-rose-100 flex items-center justify-between gap-2 flex-wrap">
-                              <span>Phân loại: <strong>{rule.category}</strong></span>
-                              <span>Biện pháp: <strong>{rule.enforcementMeasure}</strong></span>
-                            </div>
+                            <p className="text-[11px] text-slate-600 leading-relaxed">{rule.description}</p>
                           </>
                         );
                       })()}
@@ -1339,180 +1252,217 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                   )}
                 </div>
               ) : (
-                /* DÀNH CHO ĐÁNH GIÁ CÔNG VIỆC: HIỂN THỊ TIÊU CHÍ CÔNG VIỆC (THANG 5.0) */
-                <div className="space-y-3">
-                  {/* 4. Select Criteria Scope (Khung chung vs Ngạch riêng bộ phận vs Ranh giới) */}
-                  <div>
-                    <label className="block text-slate-700 font-extrabold font-heading mb-1">
-                      4. Phạm Vi Tiêu Chí Đánh Giá (Thang 5.0) <span className="text-rose-500">*</span>
+                /* DÀNH CHO GHI NHẬN & VI PHẠM CÔNG VIỆC: CHỌN CATEGORY TRỰC TIẾP */
+                <div className="space-y-3 p-3.5 bg-[#EDEAE3]/50 border border-emerald-900/15 rounded-2xl">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="block text-slate-800 font-extrabold font-heading text-xs flex items-center gap-1.5">
+                      <Tag className="w-4 h-4 text-[#1B4332] shrink-0" />
+                      <span>
+                        4. Chọn Category {currentEvalType === 'ghi_nhan' ? 'Ghi Nhận' : 'Vi Phạm'} <span className="text-rose-500">*</span>
+                      </span>
                     </label>
-                    <select
-                      value={criteriaScope}
-                      onChange={(e) => {
-                        setCriteriaScope(e.target.value);
-                        setQuestionId('');
-                      }}
-                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[#1B4332] font-bold focus:outline-none focus:border-[#2D6A4F]"
-                    >
-                      <option value="Chung">1. Khung chung (Văn hóa & Kỷ luật chung)</option>
-                      <option value="Department">
-                        2. Ngạch chuyên môn riêng của bộ phận: {targetMode === 'shift' && currentShift ? currentShift.department : targetStaff?.line}
-                      </option>
-                      {isTargetManager && (
-                        <option value="Management">
-                          3. Ngạch Quản lý (Chỉ áp dụng Quản lý trở lên)
-                        </option>
-                      )}
-                      {currentEvalType === 'vi_pham' && (
-                        <option value="Boundary">
-                          4. Ranh Giới Không Thỏa Hiệp ⚠️ (Vi phạm ranh giới đỏ)
-                        </option>
-                      )}
-                    </select>
-
-                    {criteriaScope === 'Boundary' && (
-                      <div className="mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-1">
-                        <p className="font-bold flex items-center space-x-1.5 text-rose-800">
-                          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span>⚠️ Ranh Giới Không Thỏa Hiệp (Độc lập khỏi Khung chung):</span>
-                        </p>
-                        <p className="text-[10px] text-slate-700 leading-tight">
-                          Quy định các hành vi vi phạm ranh giới đỏ (Trừ thẳng điểm / Chặn kết quả đánh giá).
-                        </p>
-                      </div>
-                    )}
-
-                    {criteriaScope !== 'Boundary' && (
-                      <p className="text-[10px] text-[#2D6A4F] mt-1 font-medium italic">
-                        💡 Bộ phận <strong>{targetMode === 'shift' && currentShift ? currentShift.department : targetStaff?.line}</strong> sẽ chỉ chịu tác động bởi Ngạch chuyên môn của bộ phận này.
-                      </p>
-                    )}
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      selectedCategory
+                        ? 'bg-[#1B4332] text-white'
+                        : 'bg-white text-slate-600 border border-slate-200'
+                    }`}>
+                      {selectedCategory ? `${selectedCategory.icon} ${selectedCategory.name}` : `${visibleCategories.length} Category`}
+                    </span>
                   </div>
 
-                  {/* 5. Select Question with Quick Search */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-slate-700 font-extrabold font-heading">
-                        5. Chọn Tiêu Chí {currentEvalType === 'ghi_nhan' ? 'Ghi Nhận (Khen Thưởng)' : 'Nhắc Nhở (Vi Phạm)'} <span className="text-rose-500">*</span>
-                      </label>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${currentEvalType === 'ghi_nhan'
-                        ? 'text-emerald-800 bg-emerald-100 border border-emerald-300'
-                        : 'text-amber-800 bg-amber-100 border border-amber-300'
-                        }`}>
-                        {filteredAvailableQuestions.length} tiêu chí {currentEvalType === 'ghi_nhan' ? 'ghi nhận' : 'nhắc nhở'}
-                      </span>
-                    </div>
-
-                    {/* Quick Search Input Field */}
-                    <div className="relative">
-                      <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#2D6A4F]" />
-                      <input
-                        type="text"
-                        placeholder={`🔍 Tìm nhanh tiêu chí ${currentEvalType === 'ghi_nhan' ? 'ghi nhận (NL1, NL3...)' : 'nhắc nhở (VH1, TC1...)'}...`}
-                        value={searchCriteriaTerm}
-                        onChange={(e) => setSearchCriteriaTerm(e.target.value)}
-                        className="w-full pl-9 pr-8 py-2.5 bg-[#EDEAE3]/70 border border-emerald-900/20 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2D6A4F] font-medium"
-                      />
-                      {searchCriteriaTerm && (
+                  {/* Grid Thẻ Category Trực Quan — 1 chạm là chọn xong */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {visibleCategories.map((cat) => {
+                      const isSelected = selectedCategoryId === cat.id;
+                      const isBoundary = Boolean(cat.isBoundary);
+                      const pillarLabel = cat.pillar === 'mgmt' ? 'Quản lý' : cat.pillar === 'tech' ? 'Chuyên môn' : 'Văn hóa';
+                      return (
                         <button
+                          key={cat.id}
                           type="button"
-                          onClick={() => setSearchCriteriaTerm('')}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 font-bold p-1"
+                          onClick={() => {
+                            setSelectedCategoryId(cat.id);
+                            setQuestionId('');
+                            setSearchCriteriaTerm('');
+                            setShowSubCriteriaRef(false);
+                          }}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 relative ${
+                            isSelected
+                              ? isBoundary
+                                ? 'bg-rose-600 text-white border-rose-700 shadow-md ring-2 ring-rose-400/40'
+                                : currentEvalType === 'ghi_nhan'
+                                  ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-md ring-2 ring-emerald-500/35'
+                                  : 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/30'
+                              : isBoundary
+                                ? 'bg-rose-50/80 border-rose-200 text-rose-900 hover:bg-rose-100/80 hover:border-rose-400'
+                                : 'bg-white border-slate-200 text-slate-800 hover:bg-emerald-50/70 hover:border-emerald-300'
+                          }`}
                         >
-                          ✕
+                          <div className="flex items-center justify-between gap-1 w-full">
+                            <span className="text-base leading-none">{cat.icon}</span>
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                              isSelected
+                                ? 'bg-white/20 text-white'
+                                : isBoundary
+                                  ? 'bg-rose-200/80 text-rose-900'
+                                  : cat.pillar === 'tech'
+                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                    : cat.pillar === 'mgmt'
+                                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            }`}>
+                              {isBoundary ? 'Ranh giới đỏ' : pillarLabel}
+                            </span>
+                          </div>
+                          <div className="text-xs font-extrabold leading-snug mt-0.5 flex items-center justify-between gap-1">
+                            <span className="line-clamp-2">{cat.name}</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                          </div>
                         </button>
-                      )}
-                    </div>
+                      );
+                    })}
+                  </div>
 
-                    {/* Dropdown Select */}
-                    <select
-                      required
-                      value={questionId}
-                      onChange={(e) => handleSelectQuestion(e.target.value)}
-                      className={`w-full p-2.5 bg-slate-50 border rounded-xl font-medium focus:outline-none focus:border-[#2D6A4F] ${!questionId ? 'border-amber-300 text-slate-600' : 'border-slate-200 text-[#2D3748]'
-                        }`}
-                    >
-                      <option value="">-- [Bắt buộc] Chọn tiêu chí {currentEvalType === 'ghi_nhan' ? 'Ghi Nhận' : 'Nhắc Nhở'} từ danh sách --</option>
-                      {filteredAvailableQuestions.map((q) => (
-                        <option key={q.id} value={q.id}>
-                          [{q.id}] [{q.measurementType === 'ghi nhận' ? '🌟 Ghi nhận' : '⚠️ Vi phạm'}] {q.groupCode}: {q.text}
-                        </option>
-                      ))}
-                    </select>
-
-                    {/* Quick Clickable Suggestions List */}
-                    {(searchCriteriaTerm || selectedKeyword !== 'all') && filteredAvailableQuestions.length > 0 && (
-                      <div className="space-y-1 max-h-48 overflow-y-auto p-2 bg-emerald-50/80 rounded-xl border border-emerald-200">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-[10px] text-[#1B4332] font-black uppercase tracking-wider block">
-                            🎯 {selectedKeyword !== 'all' ? `Tiêu chí khớp từ khóa "${INCIDENT_KEYWORDS.find(k => k.id === selectedKeyword)?.name}":` : 'Kết quả tìm kiếm:'}
-                          </span>
-                          <span className="text-[10px] text-emerald-800 font-bold">
-                            {filteredAvailableQuestions.length} tiêu chí
-                          </span>
+                  {/* Thông tin tóm tắt Category đang chọn + Tham khảo tiêu chí con (TÙY CHỌN) */}
+                  {selectedCategory && (
+                    <div className={`p-3 rounded-xl border space-y-2 ${
+                      selectedCategory.isBoundary
+                        ? 'bg-rose-50 border-rose-200 text-rose-950'
+                        : 'bg-white border-emerald-200 text-slate-800'
+                    }`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5">
+                          <div className="text-xs font-black flex items-center gap-1.5">
+                            <span>{selectedCategory.icon}</span>
+                            <span>{selectedCategory.name}</span>
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                              selectedCategory.isBoundary
+                                ? 'bg-rose-600 text-white'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}>
+                              {selectedCategory.isBoundary
+                                ? 'Trừ điểm Ranh giới đỏ'
+                                : selectedCategory.pillar === 'mgmt'
+                                  ? 'Tác động Ngạch Quản lý'
+                                  : selectedCategory.pillar === 'tech'
+                                    ? 'Tác động Ngạch Chuyên môn'
+                                    : 'Tác động Văn hóa chung'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
+                            {selectedCategory.description}
+                          </p>
                         </div>
-                        {filteredAvailableQuestions.slice(0, 10).map((q) => (
+                      </div>
+
+                      {/* Nút mở rộng tùy chọn: xem/gắn thêm tiêu chí chi tiết nếu muốn (không bắt buộc) */}
+                      {categoryReferenceQuestions.length > 0 && (
+                        <div className="pt-1.5 border-t border-slate-100">
                           <button
-                            key={q.id}
                             type="button"
-                            onClick={() => {
-                              handleSelectQuestion(q.id);
-                              setSearchCriteriaTerm('');
-                            }}
-                            className={`w-full text-left p-2 rounded-xl text-xs transition-all flex items-start justify-between gap-2 cursor-pointer ${questionId === q.id
-                              ? 'bg-[#2D6A4F] text-white font-bold shadow-sm'
-                              : 'bg-white hover:bg-emerald-100/70 text-slate-800 border border-emerald-100'
-                              }`}
+                            onClick={() => setShowSubCriteriaRef(prev => !prev)}
+                            className="w-full flex items-center justify-between text-[11px] font-bold text-emerald-800 hover:text-emerald-950 cursor-pointer py-0.5"
                           >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className={`font-mono text-[10px] font-black px-1.5 py-0.2 rounded ${questionId === q.id ? 'bg-white/20 text-white' : 'bg-emerald-100 text-[#1B4332]'
-                                  }`}>
-                                  {q.id}
+                            <span className="flex items-center gap-1.5">
+                              <span>📋 Tiêu chí chi tiết tham khảo ({categoryReferenceQuestions.length} mục — không bắt buộc chọn)</span>
+                              {questionId && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px]">
+                                  Đã gắn: {questionId}
                                 </span>
-                                {q.groupCode && (
-                                  <span className="text-[10px] opacity-75">[{q.groupCode}]</span>
+                              )}
+                            </span>
+                            {showSubCriteriaRef ? <ChevronUp className="w-3.5 h-3.5 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 shrink-0" />}
+                          </button>
+
+                          {showSubCriteriaRef && (
+                            <div className="mt-2 space-y-1.5">
+                              <div className="relative">
+                                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <input
+                                  type="text"
+                                  placeholder="Lọc nhanh mục tham khảo trong Category này..."
+                                  value={searchCriteriaTerm}
+                                  onChange={(e) => setSearchCriteriaTerm(e.target.value)}
+                                  className="w-full pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-800 focus:outline-none focus:border-emerald-500"
+                                />
+                                {searchCriteriaTerm && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSearchCriteriaTerm('')}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold"
+                                  >
+                                    ✕
+                                  </button>
                                 )}
                               </div>
-                              <p className="text-[11px] leading-snug font-medium line-clamp-2 mt-0.5">{q.text}</p>
-                            </div>
-                            {questionId === q.id && <Check className="w-4 h-4 shrink-0 text-emerald-300 mt-0.5" />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
 
-                    {(searchCriteriaTerm || selectedKeyword !== 'all') && filteredAvailableQuestions.length === 0 && (
-                      <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 text-center space-y-1">
-                        <p className="font-bold">Không tìm thấy tiêu chí nào phù hợp trong phạm vi đang chọn.</p>
-                        <p className="text-[10px] text-amber-700">
-                          Vui lòng thử đổi "Phạm vi tiêu chí" (Khung chung / Ngạch bộ phận) hoặc chọn "✨ Tất cả".
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                              <div className="space-y-1 max-h-40 overflow-y-auto pr-0.5">
+                                {questionId && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setQuestionId('')}
+                                    className="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer"
+                                  >
+                                    ✕ Bỏ gắn mục chi tiết (chỉ đánh giá theo Category "{selectedCategory.name}")
+                                  </button>
+                                )}
+                                {categoryReferenceQuestions.map((q) => (
+                                  <button
+                                    key={q.id}
+                                    type="button"
+                                    onClick={() => handleSelectQuestion(questionId === q.id ? '' : q.id)}
+                                    className={`w-full text-left p-2 rounded-lg text-[11px] transition-all flex items-start justify-between gap-2 cursor-pointer border ${
+                                      questionId === q.id
+                                        ? 'bg-[#1B4332] text-white border-[#1B4332] font-bold'
+                                        : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200/80'
+                                    }`}
+                                  >
+                                    <div className="min-w-0">
+                                      <span className={`font-mono text-[10px] font-black px-1.5 py-0.2 rounded mr-1.5 ${
+                                        questionId === q.id ? 'bg-white/20 text-white' : 'bg-emerald-100 text-[#1B4332]'
+                                      }`}>
+                                        {q.id}
+                                      </span>
+                                      <span className="leading-snug">{q.text}</span>
+                                    </div>
+                                    {questionId === q.id && <Check className="w-3.5 h-3.5 shrink-0 text-emerald-300 mt-0.5" />}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* 6. Detailed Description & Violation Details */}
+              {/* 5. Detailed Note (Ghi Chú Chi Tiết) */}
               <div>
                 <label className="block text-slate-700 font-extrabold font-heading mb-1">
-                  6. Nội Dung Chi Tiết & Lỗi Vi Phạm / Ghi Nhận <span className="text-rose-500">*</span>
+                  5. Ghi Chú Chi Tiết (Note) <span className="text-rose-500">*</span>
                 </label>
                 <textarea
                   required
                   rows={3}
-                  placeholder="Bắt buộc nhập: Ghi rõ diễn biến sự việc thực tế, lỗi vi phạm hoặc thành tích ghi nhận..."
+                  placeholder={
+                    selectedCategory
+                      ? `Nhập chi tiết sự việc thuộc nhóm "${selectedCategory.name}": diễn ra ở đâu, lúc nào, cụ thể ra sao...`
+                      : formCategory === 'policy'
+                        ? 'Nhập chi tiết diễn biến vi phạm nội quy: thời gian, khu vực, tình huống cụ thể...'
+                        : 'Bắt buộc nhập: Ghi rõ diễn biến sự việc thực tế, chi tiết lỗi vi phạm hoặc thành tích ghi nhận...'
+                  }
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[#2D3748] focus:outline-none focus:border-[#2D6A4F]"
                 ></textarea>
               </div>
 
-              {/* 8. Image Upload (Under 10MB) */}
+              {/* 6. Image Upload (Under 10MB) */}
               <div>
                 <label className="block text-slate-700 font-extrabold font-heading mb-1">
-                  8. Đính Kèm Hình Ảnh Minh Chứng (Tùy chọn, tối đa 10MB) 🖼️
+                  6. Đính Kèm Hình Ảnh Minh Chứng (Tùy chọn, tối đa 10MB) 🖼️
                 </label>
 
                 {imagePreview ? (

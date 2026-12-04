@@ -136,6 +136,7 @@ export const Option1IncidentsView: React.FC<Option1IncidentsViewProps> = ({
                           (item.title && item.title.toLowerCase().includes(term)) ||
                           (item.targetId && item.targetId.toLowerCase().includes(term)) ||
                           (item.reporterId && item.reporterId.toLowerCase().includes(term)) ||
+                          (item.categoryName && item.categoryName.toLowerCase().includes(term)) ||
                           (item.id && item.id.toLowerCase().includes(term)) ||
                           displayCode.toLowerCase().includes(term) ||
                           (item.ticketCode && item.ticketCode.toLowerCase().includes(term));
@@ -577,6 +578,11 @@ export const Option1IncidentsView: React.FC<Option1IncidentsViewProps> = ({
                               ? (incident.policyRuleId ? `📖 Nội Quy (${incident.policyRuleId})` : '📖 Nội Quy Lao Động') 
                               : '⚠️ Vi Phạm Công Việc'}
                           </span>
+                          {incident.categoryName && (
+                            <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
+                              🏷️ {incident.categoryName}
+                            </span>
+                          )}
                           <span className="text-xs font-semibold text-slate-900">
                             Đối tượng: <strong>{staff ? `${staff.name} (${staff.id})` : incident.targetId}</strong>
                           </span>

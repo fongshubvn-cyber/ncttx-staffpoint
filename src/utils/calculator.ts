@@ -654,6 +654,10 @@ export type IncidentTargetPillar = 'general' | 'tech' | 'mgmt';
  */
 export function getIncidentTargetPillar(incident: any): IncidentTargetPillar {
   if (!incident) return 'general';
+  // Ưu tiên trụ cột điểm đã định danh trực tiếp theo Category
+  if (incident.targetPillar === 'mgmt' || incident.targetPillar === 'tech' || incident.targetPillar === 'general') {
+    return incident.targetPillar;
+  }
   const title = (incident.title || '').toLowerCase();
   const desc = (incident.description || '').toLowerCase();
   const group = (incident.groupCode || '').toUpperCase();

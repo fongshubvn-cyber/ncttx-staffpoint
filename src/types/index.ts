@@ -69,6 +69,18 @@ export interface Question {
   tierRequirement?: string; // Bậc trong ngạch / Ngưỡng áp dụng
 }
 
+export interface EvaluationCategory {
+  id: string; // VD: 'CAT_VE_SINH', 'CAT_AM_THANH', 'CAT_TU_VAN_KH'
+  name: string; // VD: 'Vệ sinh', 'Âm thanh', 'Tư vấn khách hàng'
+  icon: string; // VD: '🧹', '🔊', '🛍️'
+  description: string; // Mô tả ngắn giúp nhân sự nhận diện nhanh
+  pillar: 'general' | 'tech' | 'mgmt'; // Trụ cột điểm tác động: Văn hóa / Chuyên môn / Quản lý
+  groupCodes: string[]; // Danh sách mã nhóm tiêu chí chi tiết thuộc category này (vd: ['VH12'], ['B1','B2',...])
+  applicableTypes?: ('ghi_nhan' | 'vi_pham')[]; // Áp dụng cho Ghi nhận, Vi phạm hay cả hai
+  isBoundary?: boolean; // Ranh giới không thỏa hiệp (áp dụng mức phạt ranh giới đỏ)
+  active?: boolean;
+}
+
 export interface IncidentRecord {
   id: string;
   ticketCode?: string; // Mã phiếu chuẩn hóa hiển thị: TD-YYMM-XXX, VP-YYMM-XXX, NQ-YYMM-XXX, CA-YYMM-XXX
@@ -80,6 +92,9 @@ export interface IncidentRecord {
   targetRole: string;
   questionId?: string;
   policyRuleId?: string; // Mã ID nội quy vi phạm (NQ01 - NQ10) nếu có
+  categoryId?: string; // Mã Category đánh giá nhanh (vd: 'CAT_VE_SINH')
+  categoryName?: string; // Tên Category hiển thị (vd: 'Vệ sinh')
+  targetPillar?: 'general' | 'tech' | 'mgmt'; // Trụ cột điểm chịu tác động trực tiếp
   groupCode?: string;
   title: string;
   description: string;
@@ -165,6 +180,7 @@ export interface ParameterConfig {
   defaultPolicyScore?: number; // Default 100 points
   policyVersion?: string; // Phiên bản quy định chấp hành & hoàn thành công việc (vd: '2026_v4')
   policyRules?: PolicyRule[];
+  evaluationCategories?: EvaluationCategory[]; // Danh mục Category đánh giá nhanh (Admin cấu hình)
   
   // Configurable Incident / Ticket Point Impacts
   recMinorPoints?: number;    // +0.5 (Ghi nhận mức Nhẹ)
