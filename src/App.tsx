@@ -42,7 +42,9 @@ import {
   fetchDocFromCloud,
   saveIncidentAtomic,
   saveIncidentImage,
-  syncIncidentsToCloudAtomic
+  syncIncidentsToCloudAtomic,
+  pushSystemAlertToCloud,
+  getLastCloudError
 } from './config/firebase';
 import {
   isDeptHeadOrAboveRole,
@@ -61,6 +63,9 @@ import {
   persistNotifications, 
   buildIncidentNotification, 
   buildReporterConfirmationNotification,
+  classifyCloudErrorReason,
+  buildSaveErrorNotificationForReporter,
+  buildSaveErrorNotificationForAdmin,
   triggerBrowserNotification, 
   playNotificationSound 
 } from './services/notificationService';
@@ -406,6 +411,41 @@ export function App() {
       }
     }, userPasswords);
 
+    // Lắng nghe cảnh báo lỗi hệ thống (tràn dung lượng, lỗi lưu phiếu...) realtime cho Admin & Người lập
+    let isFirstAlertSnap = true;
+    const seenAlertIds = new Set<string>();
+    const unsubSystemAlerts = subscribeToCollection('system_alerts', (alertsData) => {
+      if (!Array.isArray(alertsData)) return;
+      const curUser = currentUserRef.current;
+      const nowMs = Date.now();
+      alertsData.forEach((al: AppNotification) => {
+        if (!al || !al.id) return;
+        if (isFirstAlertSnap) {
+          seenAlertIds.add(al.id);
+          // Nếu là cảnh báo mới trong vòng 10 phút gần đây & chưa có trong danh sách local -> vẫn đưa vào chuông thông báo
+          const createdMs = al.createdAt ? new Date(al.createdAt).getTime() : 0;
+          const isRecent = createdMs > 0 && (nowMs - createdMs) < 10 * 60 * 1000;
+          const isForMe = curUser && (
+            isSystemAdmin(curUser) ||
+            al.recipientId === curUser.id ||
+            al.recipientId === 'ALL'
+          );
+          if (isRecent && isForMe) {
+            dispatchNotifRef.current(al);
+          }
+          return;
+        }
+        if (!seenAlertIds.has(al.id)) {
+          seenAlertIds.add(al.id);
+          const isForMe = !curUser || isSystemAdmin(curUser) || al.recipientId === curUser.id || al.recipientId === 'ALL';
+          if (isForMe) {
+            dispatchNotifRef.current(al);
+          }
+        }
+      });
+      isFirstAlertSnap = false;
+    });
+
     return () => {
       unsubStaff();
       unsubDeletedStaff();
@@ -413,6 +453,7 @@ export function App() {
       unsubQuestions();
       unsubParams();
       unsubPasswords();
+      unsubSystemAlerts();
     };
   }, []);
 
@@ -873,7 +914,22 @@ export function App() {
       return true;
     } catch (err: any) {
       console.error('Lỗi khi ghi nhận phiếu vào trường dữ liệu:', err);
-      alert(`⚠️ Không thể lưu phiếu vào Trường dữ liệu:\n${err?.message || 'Lỗi kết nối mạng hoặc giới hạn dung lượng Cloud'}.\n\nPhiếu CHƯA được ghi nhận và chưa gửi thông báo.`);
+      const rawErr = err?.message || getLastCloudError() || '';
+      const errorReason = classifyCloudErrorReason(rawErr);
+
+      // 1. Gửi thông báo lỗi ngay lập tức cho NGƯỜI LẬP / NGƯỜI CHỤP (hiển thị Toast + Chuông + Push ngay cả khi mất mạng)
+      const reporterErrNotif = buildSaveErrorNotificationForReporter(newIncident, errorReason);
+      handleDispatchNotification(reporterErrNotif);
+      pushSystemAlertToCloud(reporterErrNotif).catch(() => {});
+
+      // 2. Gửi thông báo cảnh báo khẩn cho ADMIN & CO-ADMIN lên kênh system_alerts riêng biệt trên Cloud
+      const adminErrNotif = buildSaveErrorNotificationForAdmin(newIncident, errorReason);
+      if (isSystemAdmin(currentUserRef.current)) {
+        handleDispatchNotification(adminErrNotif);
+      }
+      pushSystemAlertToCloud(adminErrNotif).catch(() => {});
+
+      alert(`⚠️ KHÔNG THỂ LƯU PHIẾU LÊN HỆ THỐNG!\n\nNguyên nhân: ${errorReason}.\n\n• Phiếu CHƯA được cập nhật lên Trường dữ liệu.\n• Hệ thống đã tự động gửi thông báo lỗi tới bạn và Quản trị viên (Admin).`);
       return false;
     }
   };

@@ -220,3 +220,82 @@ export function buildReporterConfirmationNotification(
     reporterId: incident.reporterId,
   };
 }
+
+/**
+ * Phân loại nguyên nhân lỗi khi lưu phiếu / ảnh minh chứng lên Cloud Firestore thành thông điệp dễ hiểu
+ */
+export function classifyCloudErrorReason(err: any): string {
+  const raw = (err?.message || (typeof err === 'string' ? err : '') || '').trim();
+  const lower = raw.toLowerCase();
+
+  if (
+    lower.includes('exceeds maximum allowed size') ||
+    lower.includes('1048576') ||
+    lower.includes('1,048,576') ||
+    lower.includes('too large') ||
+    lower.includes('payload') ||
+    lower.includes('quota') ||
+    lower.includes('resource-exhausted') ||
+    lower.includes('storage')
+  ) {
+    return 'Không đủ dung lượng lưu trữ hoặc vượt giới hạn kích thước trên Firebase Cloud';
+  }
+  if (lower.includes('permission-denied') || lower.includes('insufficient permissions')) {
+    return 'Thiếu quyền ghi dữ liệu trên Firebase Rules';
+  }
+  if (
+    lower.includes('network') ||
+    lower.includes('offline') ||
+    lower.includes('unavailable') ||
+    lower.includes('failed to fetch') ||
+    lower.includes('timeout')
+  ) {
+    return 'Mất kết nối mạng hoặc máy chủ Cloud tạm thời không phản hồi';
+  }
+
+  return raw || 'Lỗi đồng bộ dữ liệu lên Cloud không xác định';
+}
+
+/**
+ * Thông báo lỗi lưu phiếu gửi cho NGƯỜI LẬP / NGƯỜI CHỤP
+ */
+export function buildSaveErrorNotificationForReporter(
+  incident: Pick<IncidentRecord, 'id' | 'ticketCode' | 'reporterId' | 'reporterName' | 'targetName' | 'title'>,
+  errorReason: string
+): AppNotification {
+  const code = incident.ticketCode || incident.id;
+  return {
+    id: `NOTIF-ERR-REPORTER-${code}-${Date.now()}`,
+    recipientId: incident.reporterId || 'ALL',
+    title: '🚨 Lỗi cập nhật phiếu — Chưa lưu lên hệ thống!',
+    body: `[${code}] Phiếu lập cho [${incident.targetName}] CHƯA được lưu lên hệ thống. Lý do: ${errorReason}. Đã tự động báo lỗi về Admin — vui lòng giữ ảnh/nội dung và lập lại sau khi khắc phục.`,
+    type: 'system',
+    incidentId: incident.id,
+    createdAt: new Date().toISOString(),
+    isRead: false,
+    senderName: 'Hệ thống cảnh báo',
+    reporterId: incident.reporterId,
+  };
+}
+
+/**
+ * Thông báo lỗi lưu phiếu gửi khẩn cho ADMIN / CO-ADMIN
+ */
+export function buildSaveErrorNotificationForAdmin(
+  incident: Pick<IncidentRecord, 'id' | 'ticketCode' | 'reporterId' | 'reporterName' | 'targetName' | 'title'>,
+  errorReason: string
+): AppNotification {
+  const code = incident.ticketCode || incident.id;
+  return {
+    id: `NOTIF-ERR-ADMIN-${code}-${Date.now()}`,
+    recipientId: 'ADMIN',
+    title: '🚨 CẢNH BÁO ADMIN: Phiếu lỗi không lưu được lên Cloud!',
+    body: `[${code}] Người lập: ${incident.reporterName} (${incident.reporterId}) → Đối tượng: ${incident.targetName}. Nguyên nhân: ${errorReason}. Vui lòng kiểm tra dung lượng / kết nối Firebase!`,
+    type: 'system',
+    incidentId: incident.id,
+    createdAt: new Date().toISOString(),
+    isRead: false,
+    senderName: 'Hệ thống cảnh báo',
+    reporterId: incident.reporterId,
+  };
+}

@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Staff, Question, DepartmentLine, IncidentRecord, IncidentType, SeverityLevel, ParameterConfig, AuthUser, EvaluationCategory } from '../types';
 import { isManagementRole, isSystemAdmin, generateTicketCode, getIncidentDisplayCode } from '../utils/calculator';
-import { saveIncidentImage } from '../config/firebase';
+import { saveIncidentImage, pushSystemAlertToCloud } from '../config/firebase';
+import {
+  classifyCloudErrorReason,
+  buildSaveErrorNotificationForReporter,
+  buildSaveErrorNotificationForAdmin
+} from '../services/notificationService';
 import { initialPolicyRules, initialEvaluationCategories } from '../data/seedData';
 import {
   Trophy, Megaphone, Gift, Info, CheckCircle2, ShieldCheck, UserCheck, Search, Check, X,
@@ -685,11 +690,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
 
         const shiftContextNote = isNoShiftData
           ? `[Đánh giá tập thể ca]: Chưa có dữ liệu ca làm (${deptLabel} - ngày ${formatDateDisplayVN(selectedDate)}, thời điểm ${nowHHMM}).\nNhân sự được đánh giá (thêm tay, không thay đổi Google Sheet): ${allMemberNames.join(', ')}.`
-          : `[Đánh giá tập thể ca]: ${currentShift.department} - ${currentShift.shiftName} ngày ${formatDateDisplayVN(selectedDate)} (${currentShift.location}).\nCác thành viên cùng ca: ${allMemberNames.join(', ')}.${
-              manualAddedSelectedNames.length > 0
-                ? `\nNhân sự thêm vào ca để đánh giá (không thay đổi Sheet): ${manualAddedSelectedNames.join(', ')}.`
-                : ''
-            }`;
+          : `[Đánh giá tập thể ca]: ${currentShift.department} - ${currentShift.shiftName} ngày ${formatDateDisplayVN(selectedDate)} (${currentShift.location}).\nCác thành viên cùng ca: ${allMemberNames.join(', ')}.${manualAddedSelectedNames.length > 0
+            ? `\nNhân sự thêm vào ca để đánh giá (không thay đổi Sheet): ${manualAddedSelectedNames.join(', ')}.`
+            : ''
+          }`;
 
         // Nếu có ảnh minh chứng: chỉ upload 1 lần duy nhất ra document ảnh riêng trên Cloud, dùng chung cho toàn bộ nhân sự ca
         let sharedImageRef: string | undefined = undefined;
@@ -802,8 +806,22 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         setQuestionId('');
         setImagePreview(null);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Lỗi khi lập phiếu:', err);
+      const errorReason = classifyCloudErrorReason(err);
+      const fallbackIncident = {
+        id: `ERR-${Date.now()}`,
+        ticketCode: targetMode === 'shift' ? 'CA-ERR' : 'ERR',
+        reporterId: currentUser?.id || reporterId,
+        reporterName: currentUser?.name || (reporter ? reporter.name : reporterId),
+        targetName: targetMode === 'shift' ? `Tập thể ca (${selectedMembersCount} nhân sự)` : (target ? target.name : targetId),
+        title: formattedTitle || 'Phiếu đánh giá',
+      };
+      const reporterErrNotif = buildSaveErrorNotificationForReporter(fallbackIncident, errorReason);
+      const adminErrNotif = buildSaveErrorNotificationForAdmin(fallbackIncident, errorReason);
+      pushSystemAlertToCloud(reporterErrNotif).catch(() => {});
+      pushSystemAlertToCloud(adminErrNotif).catch(() => {});
+      alert(`⚠️ KHÔNG THỂ LƯU PHIẾU / ẢNH MINH CHỨNG LÊN HỆ THỐNG!\n\nNguyên nhân: ${errorReason}.\n\nHệ thống đã tự động gửi thông báo cảnh báo về cho bạn và Admin. Phiếu CHƯA được ghi nhận.`);
     } finally {
       setIsSubmitting(false);
     }
@@ -1143,11 +1161,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setTargetMode('individual')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
-                        targetMode === 'individual'
-                          ? 'bg-[#1B4332] text-white shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${targetMode === 'individual'
+                        ? 'bg-[#1B4332] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
                       <User className="w-3 h-3" />
                       <span>Cá Nhân</span>
@@ -1155,11 +1172,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setTargetMode('shift')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${
-                        targetMode === 'shift'
-                          ? 'bg-[#1B4332] text-white shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 ${targetMode === 'shift'
+                        ? 'bg-[#1B4332] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
                       <Users className="w-3 h-3" />
                       <span>Theo Ca (Sheet)</span>
@@ -1192,9 +1208,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                         <span className="font-semibold text-slate-700">Chức vụ của {targetStaff?.name}:</span>
                       </div>
 
-                      <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                        isTargetManager ? 'bg-[#1B4332] text-[#52B788]' : 'bg-slate-200 text-slate-700'
-                      }`}>
+                      <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${isTargetManager ? 'bg-[#1B4332] text-[#52B788]' : 'bg-slate-200 text-slate-700'
+                        }`}>
                         {isTargetManager ? 'Bị tác động Ngạch Quản lý (30%)' : 'KHÔNG tác động Ngạch Quản lý (0%)'}
                       </span>
                     </div>
@@ -1205,9 +1220,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                     {/* Realtime Status Header */}
                     <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-emerald-900/10">
                       <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#1B4332]">
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${
-                          isViewingToday && activeRealtimeShift ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
-                        }`} />
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${isViewingToday && activeRealtimeShift ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                          }`} />
                         <span>
                           Thời gian thực: <strong>{liveClockHHMM}</strong> ({formatDateDisplayVN(todayStr)})
                         </span>
@@ -1310,9 +1324,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                             setHasManualShiftPick(true);
                             setSelectedShiftKey(e.target.value);
                           }}
-                          className={`w-full p-2 rounded-xl bg-white border text-xs font-black ${
-                            currentShift ? 'border-emerald-300 text-[#1B4332]' : 'border-amber-300 text-amber-900'
-                          }`}
+                          className={`w-full p-2 rounded-xl bg-white border text-xs font-black ${currentShift ? 'border-emerald-300 text-[#1B4332]' : 'border-amber-300 text-amber-900'
+                            }`}
                         >
                           <option value={NO_REALTIME_SHIFT_KEY}>
                             ⚠️ Chưa có dữ liệu ca làm {isViewingToday ? `(không khớp giờ thực ${liveClockHHMM})` : '(tự thêm nhân sự đánh giá)'}
@@ -1474,13 +1487,12 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                             return (
                               <div
                                 key={m.id}
-                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs transition-all ${
-                                  isChecked
-                                    ? isManual
-                                      ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-bold'
-                                      : 'bg-emerald-50/80 border-emerald-300 text-[#1B4332] font-bold'
-                                    : 'bg-white border-slate-200 text-slate-500 opacity-60'
-                                }`}
+                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs transition-all ${isChecked
+                                  ? isManual
+                                    ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-bold'
+                                    : 'bg-emerald-50/80 border-emerald-300 text-[#1B4332] font-bold'
+                                  : 'bg-white border-slate-200 text-slate-500 opacity-60'
+                                  }`}
                               >
                                 <label className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
                                   <input
@@ -1559,21 +1571,18 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                             setPolicyRuleId(rule.id);
                             setTitle(`[${rule.code}] ${rule.title}`);
                           }}
-                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${
-                            isSelected
-                              ? 'bg-amber-500 text-white border-amber-600 shadow-md ring-2 ring-amber-400/40'
-                              : 'bg-white border-amber-200/90 text-slate-800 hover:bg-amber-100/60 hover:border-amber-400'
-                          }`}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${isSelected
+                            ? 'bg-amber-500 text-white border-amber-600 shadow-md ring-2 ring-amber-400/40'
+                            : 'bg-white border-amber-200/90 text-slate-800 hover:bg-amber-100/60 hover:border-amber-400'
+                            }`}
                         >
                           <div className="flex items-center justify-between gap-1 w-full">
-                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${
-                              isSelected ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-900'
-                            }`}>
+                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${isSelected ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-900'
+                              }`}>
                               {rule.code}
                             </span>
-                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${
-                              isSelected ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
-                            }`}>
+                            <span className={`font-mono text-[10px] font-black px-1.5 py-0.5 rounded ${isSelected ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                              }`}>
                               -{rule.penaltyPoints}đ
                             </span>
                           </div>
@@ -1615,11 +1624,10 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                         4. Chọn Category {currentEvalType === 'ghi_nhan' ? 'Ghi Nhận' : 'Vi Phạm'} <span className="text-rose-500">*</span>
                       </span>
                     </label>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      selectedCategory
-                        ? 'bg-[#1B4332] text-white'
-                        : 'bg-white text-slate-600 border border-slate-200'
-                    }`}>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${selectedCategory
+                      ? 'bg-[#1B4332] text-white'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                      }`}>
                       {selectedCategory ? `${selectedCategory.icon} ${selectedCategory.name}` : `${visibleCategories.length} Category`}
                     </span>
                   </div>
@@ -1640,31 +1648,29 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                             setSearchCriteriaTerm('');
                             setShowSubCriteriaRef(false);
                           }}
-                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 relative ${
-                            isSelected
-                              ? isBoundary
-                                ? 'bg-rose-600 text-white border-rose-700 shadow-md ring-2 ring-rose-400/40'
-                                : currentEvalType === 'ghi_nhan'
-                                  ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-md ring-2 ring-emerald-500/35'
-                                  : 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/30'
-                              : isBoundary
-                                ? 'bg-rose-50/80 border-rose-200 text-rose-900 hover:bg-rose-100/80 hover:border-rose-400'
-                                : 'bg-white border-slate-200 text-slate-800 hover:bg-emerald-50/70 hover:border-emerald-300'
-                          }`}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 relative ${isSelected
+                            ? isBoundary
+                              ? 'bg-rose-600 text-white border-rose-700 shadow-md ring-2 ring-rose-400/40'
+                              : currentEvalType === 'ghi_nhan'
+                                ? 'bg-[#1B4332] text-white border-[#1B4332] shadow-md ring-2 ring-emerald-500/35'
+                                : 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/30'
+                            : isBoundary
+                              ? 'bg-rose-50/80 border-rose-200 text-rose-900 hover:bg-rose-100/80 hover:border-rose-400'
+                              : 'bg-white border-slate-200 text-slate-800 hover:bg-emerald-50/70 hover:border-emerald-300'
+                            }`}
                         >
                           <div className="flex items-center justify-between gap-1 w-full">
                             <span className="text-base leading-none">{cat.icon}</span>
-                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
-                              isSelected
-                                ? 'bg-white/20 text-white'
-                                : isBoundary
-                                  ? 'bg-rose-200/80 text-rose-900'
-                                  : cat.pillar === 'tech'
-                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                    : cat.pillar === 'mgmt'
-                                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            }`}>
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${isSelected
+                              ? 'bg-white/20 text-white'
+                              : isBoundary
+                                ? 'bg-rose-200/80 text-rose-900'
+                                : cat.pillar === 'tech'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : cat.pillar === 'mgmt'
+                                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              }`}>
                               {isBoundary ? 'Ranh giới đỏ' : pillarLabel}
                             </span>
                           </div>
@@ -1679,21 +1685,19 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
 
                   {/* Thông tin tóm tắt Category đang chọn + Tham khảo tiêu chí con (TÙY CHỌN) */}
                   {selectedCategory && (
-                    <div className={`p-3 rounded-xl border space-y-2 ${
-                      selectedCategory.isBoundary
-                        ? 'bg-rose-50 border-rose-200 text-rose-950'
-                        : 'bg-white border-emerald-200 text-slate-800'
-                    }`}>
+                    <div className={`p-3 rounded-xl border space-y-2 ${selectedCategory.isBoundary
+                      ? 'bg-rose-50 border-rose-200 text-rose-950'
+                      : 'bg-white border-emerald-200 text-slate-800'
+                      }`}>
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-0.5">
                           <div className="text-xs font-black flex items-center gap-1.5">
                             <span>{selectedCategory.icon}</span>
                             <span>{selectedCategory.name}</span>
-                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                              selectedCategory.isBoundary
-                                ? 'bg-rose-600 text-white'
-                                : 'bg-emerald-100 text-emerald-800'
-                            }`}>
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${selectedCategory.isBoundary
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-emerald-100 text-emerald-800'
+                              }`}>
                               {selectedCategory.isBoundary
                                 ? 'Trừ điểm Ranh giới đỏ'
                                 : selectedCategory.pillar === 'mgmt'
@@ -1765,16 +1769,14 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                                     key={q.id}
                                     type="button"
                                     onClick={() => handleSelectQuestion(questionId === q.id ? '' : q.id)}
-                                    className={`w-full text-left p-2 rounded-lg text-[11px] transition-all flex items-start justify-between gap-2 cursor-pointer border ${
-                                      questionId === q.id
-                                        ? 'bg-[#1B4332] text-white border-[#1B4332] font-bold'
-                                        : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200/80'
-                                    }`}
+                                    className={`w-full text-left p-2 rounded-lg text-[11px] transition-all flex items-start justify-between gap-2 cursor-pointer border ${questionId === q.id
+                                      ? 'bg-[#1B4332] text-white border-[#1B4332] font-bold'
+                                      : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 border-slate-200/80'
+                                      }`}
                                   >
                                     <div className="min-w-0">
-                                      <span className={`font-mono text-[10px] font-black px-1.5 py-0.2 rounded mr-1.5 ${
-                                        questionId === q.id ? 'bg-white/20 text-white' : 'bg-emerald-100 text-[#1B4332]'
-                                      }`}>
+                                      <span className={`font-mono text-[10px] font-black px-1.5 py-0.2 rounded mr-1.5 ${questionId === q.id ? 'bg-white/20 text-white' : 'bg-emerald-100 text-[#1B4332]'
+                                        }`}>
                                         {q.id}
                                       </span>
                                       <span className="leading-snug">{q.text}</span>
@@ -1854,13 +1856,12 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full py-3.5 rounded-2xl text-white font-extrabold font-heading text-sm shadow-md transition-all flex items-center justify-center gap-2 ${
-                    isSubmitting
-                      ? 'bg-slate-400 cursor-not-allowed opacity-90'
-                      : type === 'vi_pham'
+                  className={`w-full py-3.5 rounded-2xl text-white font-extrabold font-heading text-sm shadow-md transition-all flex items-center justify-center gap-2 ${isSubmitting
+                    ? 'bg-slate-400 cursor-not-allowed opacity-90'
+                    : type === 'vi_pham'
                       ? 'bg-[#DD6B20] hover:bg-[#c05621]'
                       : 'bg-[#2D6A4F] hover:bg-[#1B4332]'
-                  }`}
+                    }`}
                 >
                   {isSubmitting ? (
                     <>
@@ -1871,15 +1872,15 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                     <span>
                       {targetMode === 'shift'
                         ? (type === 'vi_pham'
-                            ? `📢 Lập Biên Bản Vi Phạm Cho ${selectedMembersCount} Nhân Sự Ca`
-                            : formCategory === 'policy'
-                              ? `📖 Lập Biên Bản Nội Quy Cho ${selectedMembersCount} Nhân Sự Ca`
-                              : `🌟 Lập Phiếu Ghi Nhận Cho ${selectedMembersCount} Nhân Sự Ca`)
+                          ? `📢 Lập Biên Bản Vi Phạm Cho ${selectedMembersCount} Nhân Sự Ca`
+                          : formCategory === 'policy'
+                            ? `📖 Lập Biên Bản Nội Quy Cho ${selectedMembersCount} Nhân Sự Ca`
+                            : `🌟 Lập Phiếu Ghi Nhận Cho ${selectedMembersCount} Nhân Sự Ca`)
                         : (type === 'vi_pham'
-                            ? '📢 Lập Biên Bản Vi Phạm'
-                            : formCategory === 'policy'
-                              ? '📖 Lập Biên Bản Nội Quy'
-                              : '🌟 Lập Phiếu Ghi Nhận')}
+                          ? '📢 Lập Biên Bản Vi Phạm'
+                          : formCategory === 'policy'
+                            ? '📖 Lập Biên Bản Nội Quy'
+                            : '🌟 Lập Phiếu Ghi Nhận')}
                     </span>
                   )}
                 </button>

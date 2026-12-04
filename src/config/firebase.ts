@@ -136,6 +136,43 @@ export const saveToCloud = async (docName: string, data: any) => {
   }
 };
 
+export const getLastCloudError = (): string | null => globalCloudState.errorDetails;
+
+/**
+ * Gửi cảnh báo lỗi hệ thống (ví dụ: lỗi lưu phiếu, tràn dung lượng, mất quyền ghi)
+ * vào document nhẹ riêng biệt `ncttx_data/system_alerts` (tối đa 30 cảnh báo gần nhất)
+ * để Admin/Co-Admin và người lập phiếu nhận thông báo thời gian thực ngay cả khi `incidents` gặp sự cố.
+ */
+export const pushSystemAlertToCloud = async (alertNotif: any): Promise<boolean> => {
+  if (!isFirebaseConfigured() || !alertNotif || !alertNotif.id) return false;
+  try {
+    const docRef = doc(db, 'ncttx_data', 'system_alerts');
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(docRef);
+      let currentAlerts: any[] = [];
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.payload)) {
+          currentAlerts = data.payload;
+        }
+      }
+      const nextAlerts = [
+        alertNotif,
+        ...currentAlerts.filter(a => a && a.id !== alertNotif.id)
+      ].slice(0, 30);
+
+      transaction.set(docRef, {
+        payload: nextAlerts,
+        updatedAt: new Date().toISOString(),
+      });
+    });
+    return true;
+  } catch (err) {
+    console.warn('Không thể ghi cảnh báo lên ncttx_data/system_alerts:', err);
+    return false;
+  }
+};
+
 const incidentImageCache = new Map<string, string>();
 
 /**
