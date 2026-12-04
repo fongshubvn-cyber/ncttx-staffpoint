@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.046] - 04/12/2026 20:22
+* **Mô tả:** Sua loi Firestore Unsupported field value undefined bang stripUndefinedDeep
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.045] - 04/12/2026 15:28
 * **Mô tả:** Gui thong bao loi cap nhat Cloud realtime cho nguoi lap va Admin
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.

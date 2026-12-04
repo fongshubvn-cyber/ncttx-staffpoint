@@ -819,8 +819,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
       };
       const reporterErrNotif = buildSaveErrorNotificationForReporter(fallbackIncident, errorReason);
       const adminErrNotif = buildSaveErrorNotificationForAdmin(fallbackIncident, errorReason);
-      pushSystemAlertToCloud(reporterErrNotif).catch(() => {});
-      pushSystemAlertToCloud(adminErrNotif).catch(() => {});
+      pushSystemAlertToCloud(reporterErrNotif).catch(() => { });
+      pushSystemAlertToCloud(adminErrNotif).catch(() => { });
       alert(`⚠️ KHÔNG THỂ LƯU PHIẾU / ẢNH MINH CHỨNG LÊN HỆ THỐNG!\n\nNguyên nhân: ${errorReason}.\n\nHệ thống đã tự động gửi thông báo cảnh báo về cho bạn và Admin. Phiếu CHƯA được ghi nhận.`);
     } finally {
       setIsSubmitting(false);

@@ -58,16 +58,16 @@ import {
 } from './utils/calculator';
 import { getPersistedAuthUser, savePersistedAuthUser } from './utils/authCookie';
 import { fetchAndParseShiftWorkbook, convertSheetStaffToStaff } from './services/shiftService';
-import { 
-  getSavedNotifications, 
-  persistNotifications, 
-  buildIncidentNotification, 
+import {
+  getSavedNotifications,
+  persistNotifications,
+  buildIncidentNotification,
   buildReporterConfirmationNotification,
   classifyCloudErrorReason,
   buildSaveErrorNotificationForReporter,
   buildSaveErrorNotificationForAdmin,
-  triggerBrowserNotification, 
-  playNotificationSound 
+  triggerBrowserNotification,
+  playNotificationSound
 } from './services/notificationService';
 
 export function App() {
@@ -125,7 +125,7 @@ export function App() {
 
   const isInitialIncidentsSnapshotRef = React.useRef<boolean>(true);
   const knownIncidentIdsRef = React.useRef<Set<string>>(new Set());
-  const dispatchNotifRef = React.useRef<(notif: AppNotification) => void>(() => {});
+  const dispatchNotifRef = React.useRef<(notif: AppNotification) => void>(() => { });
 
   // Blacklist các mã nhân sự đã bị xóa để tránh tự động phục hồi khi đồng bộ Google Sheet hay nạp seed
   const [deletedStaffIds, setDeletedStaffIds] = useState<string[]>(() => {
@@ -143,11 +143,11 @@ export function App() {
     try {
       const savedDeleted = localStorage.getItem('ncttx_deleted_staff_ids');
       if (savedDeleted) deletedIds = JSON.parse(savedDeleted);
-    } catch (e) {}
+    } catch (e) { }
 
     const saved = localStorage.getItem('ncttx_staff_list');
     const rawList: Staff[] = saved ? JSON.parse(saved) : [...initialStaffList];
-    
+
     // Lọc bỏ các nhân sự đã từng bị xóa
     const filteredList = rawList.filter(s => !deletedIds.includes(s.id));
 
@@ -193,7 +193,7 @@ export function App() {
           return parsed.filter(i => i && !i.isPurged && !['INC-2026-001', 'INC-2026-002', 'INC-2026-003', 'INC-2026-004'].includes(i.id));
         }
       }
-    } catch (e) {}
+    } catch (e) { }
     return initialIncidents;
   });
 
@@ -277,7 +277,7 @@ export function App() {
         try {
           const savedDeleted = localStorage.getItem('ncttx_deleted_staff_ids');
           if (savedDeleted) currentDeletedIds = JSON.parse(savedDeleted);
-        } catch (e) {}
+        } catch (e) { }
 
         const activeCloud = cloudData.filter((st: Staff) => !currentDeletedIds.includes(st.id));
         const sanitized = activeCloud.map((st: Staff) => {
@@ -920,14 +920,14 @@ export function App() {
       // 1. Gửi thông báo lỗi ngay lập tức cho NGƯỜI LẬP / NGƯỜI CHỤP (hiển thị Toast + Chuông + Push ngay cả khi mất mạng)
       const reporterErrNotif = buildSaveErrorNotificationForReporter(newIncident, errorReason);
       handleDispatchNotification(reporterErrNotif);
-      pushSystemAlertToCloud(reporterErrNotif).catch(() => {});
+      pushSystemAlertToCloud(reporterErrNotif).catch(() => { });
 
       // 2. Gửi thông báo cảnh báo khẩn cho ADMIN & CO-ADMIN lên kênh system_alerts riêng biệt trên Cloud
       const adminErrNotif = buildSaveErrorNotificationForAdmin(newIncident, errorReason);
       if (isSystemAdmin(currentUserRef.current)) {
         handleDispatchNotification(adminErrNotif);
       }
-      pushSystemAlertToCloud(adminErrNotif).catch(() => {});
+      pushSystemAlertToCloud(adminErrNotif).catch(() => { });
 
       alert(`⚠️ KHÔNG THỂ LƯU PHIẾU LÊN HỆ THỐNG!\n\nNguyên nhân: ${errorReason}.\n\n• Phiếu CHƯA được cập nhật lên Trường dữ liệu.\n• Hệ thống đã tự động gửi thông báo lỗi tới bạn và Quản trị viên (Admin).`);
       return false;
@@ -1280,7 +1280,7 @@ export function App() {
       try {
         const savedDeleted = localStorage.getItem('ncttx_deleted_staff_ids');
         if (savedDeleted) currentDeletedIds = JSON.parse(savedDeleted);
-      } catch (e) {}
+      } catch (e) { }
 
       setStaffList(prev => {
         const list = [...prev];

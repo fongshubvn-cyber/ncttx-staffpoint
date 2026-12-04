@@ -116,13 +116,35 @@ export const fetchDocFromCloud = async (docName: string) => {
 };
 
 /**
+ * Loại bỏ đệ quy mọi thuộc tính mang giá trị `undefined` trước khi ghi lên Firestore.
+ * Firestore tuyệt đối không chấp nhận field có giá trị `undefined` (gây lỗi "Unsupported field value: undefined").
+ */
+export function stripUndefinedDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value
+      .filter(item => item !== undefined)
+      .map(item => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+    const cleaned: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value as Record<string, any>)) {
+      if (v !== undefined) {
+        cleaned[k] = stripUndefinedDeep(v);
+      }
+    }
+    return cleaned as T;
+  }
+  return value;
+}
+
+/**
  * Gửi dữ liệu cập nhật lên Firestore
  */
 export const saveToCloud = async (docName: string, data: any) => {
   if (!isFirebaseConfigured()) return;
   try {
     const docRef = doc(db, 'ncttx_data', docName);
-    await setDoc(docRef, { payload: data, updatedAt: new Date().toISOString() });
+    await setDoc(docRef, { payload: stripUndefinedDeep(data), updatedAt: new Date().toISOString() });
     updateCloudState('connected', null);
   } catch (error: any) {
     console.error(`Lỗi ghi dữ liệu Cloud Firestore (${docName}):`, error);
@@ -157,12 +179,12 @@ export const pushSystemAlertToCloud = async (alertNotif: any): Promise<boolean> 
         }
       }
       const nextAlerts = [
-        alertNotif,
+        stripUndefinedDeep(alertNotif),
         ...currentAlerts.filter(a => a && a.id !== alertNotif.id)
       ].slice(0, 30);
 
       transaction.set(docRef, {
-        payload: nextAlerts,
+        payload: stripUndefinedDeep(nextAlerts),
         updatedAt: new Date().toISOString(),
       });
     });
@@ -240,10 +262,10 @@ export const resolveIncidentImage = async (imageUrlOrRef?: string | null): Promi
 export const saveIncidentAtomic = async (incident: any): Promise<boolean> => {
   if (!isFirebaseConfigured() || !incident || !incident.id) return false;
   try {
-    let recordToSave = incident;
-    if (typeof incident.imageUrl === 'string' && incident.imageUrl.startsWith('data:image/')) {
-      const imageRef = await saveIncidentImage(incident.imageUrl, incident.ticketCode || incident.id);
-      recordToSave = { ...incident, imageUrl: imageRef };
+    let recordToSave = stripUndefinedDeep(incident);
+    if (typeof recordToSave.imageUrl === 'string' && recordToSave.imageUrl.startsWith('data:image/')) {
+      const imageRef = await saveIncidentImage(recordToSave.imageUrl, recordToSave.ticketCode || recordToSave.id);
+      recordToSave = stripUndefinedDeep({ ...recordToSave, imageUrl: imageRef });
     }
 
     const docRef = doc(db, 'ncttx_data', 'incidents');
@@ -268,7 +290,7 @@ export const saveIncidentAtomic = async (incident: any): Promise<boolean> => {
       }
 
       transaction.set(docRef, {
-        payload: updatedList,
+        payload: stripUndefinedDeep(updatedList),
         updatedAt: new Date().toISOString()
       });
     });
@@ -377,7 +399,7 @@ export const syncIncidentsToCloudAtomic = async (incidentsToSync: any[]): Promis
       });
 
       transaction.set(docRef, {
-        payload: finalMerged,
+        payload: stripUndefinedDeep(finalMerged),
         updatedAt: new Date().toISOString()
       });
     });
@@ -388,12 +410,13 @@ export const syncIncidentsToCloudAtomic = async (incidentsToSync: any[]): Promis
     console.warn('Lỗi transaction syncIncidentsToCloudAtomic, thử fallback ghi trực tiếp setDoc:', error);
     try {
       const docRef = doc(db, 'ncttx_data', 'incidents');
+      const cleanedFallback = stripUndefinedDeep(incidentsToSync);
       await setDoc(docRef, {
-        payload: incidentsToSync,
+        payload: cleanedFallback,
         updatedAt: new Date().toISOString()
       }, { merge: true });
       updateCloudState('connected', null);
-      return incidentsToSync;
+      return cleanedFallback;
     } catch (setDocErr: any) {
       console.error('Lỗi setDoc fallback:', setDocErr);
       updateCloudState('error', setDocErr?.message || String(setDocErr));

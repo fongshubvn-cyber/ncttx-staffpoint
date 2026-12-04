@@ -1,5 +1,5 @@
 // Pre-bundled shift data synchronized from Google Sheets
-// Generated at: 2026-12-04T08:28:53.894Z
+// Generated at: 2026-12-04T13:23:00.807Z
 
 import { ShiftGroup, SheetStaffRecord } from '../services/shiftService';
 
@@ -11835,8 +11835,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -11886,8 +11886,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -11988,8 +11988,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12039,8 +12039,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12175,8 +12175,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX031",
         "name": "Châu Thị Kiều",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12209,8 +12209,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX031",
         "name": "Châu Thị Kiều",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12446,8 +12446,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12632,8 +12632,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -12819,8 +12819,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX031",
         "name": "Châu Thị Kiều",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       },
@@ -12979,8 +12979,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX031",
         "name": "Châu Thị Kiều",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       },
@@ -13004,8 +13004,8 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TTX035",
         "name": "Phạm Thị Thuỳ Giang",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
