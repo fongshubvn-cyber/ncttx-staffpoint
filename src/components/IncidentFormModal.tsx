@@ -5,10 +5,20 @@ import { initialPolicyRules, initialEvaluationCategories } from '../data/seedDat
 import {
   Trophy, Megaphone, Gift, Info, CheckCircle2, ShieldCheck, UserCheck, Search, Check, X,
   ShieldAlert, ClipboardCheck, BookOpen, AlertTriangle, Award, Copy,
-  User, Users, Calendar, Clock, MapPin, RefreshCw, Building2, ChevronDown, ChevronUp, Tag
+  User, Users, Calendar, Clock, MapPin, RefreshCw, Building2, ChevronDown, ChevronUp, Tag, UserPlus
 } from 'lucide-react';
 import { initialShifts } from '../data/initialShifts';
-import { ShiftGroup, fetchAndParseShiftWorkbook, DEFAULT_SHIFT_SHEET_URL } from '../services/shiftService';
+import {
+  ShiftGroup,
+  ShiftMember,
+  fetchAndParseShiftWorkbook,
+  DEFAULT_SHIFT_SHEET_URL,
+  isShiftActiveAtTime,
+  findActiveRealtimeShift,
+  formatDateDisplayVN
+} from '../services/shiftService';
+
+const NO_REALTIME_SHIFT_KEY = '__NO_REALTIME_SHIFT__';
 
 export interface KeywordCategory {
   id: string;
@@ -161,24 +171,62 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
   // Target Selection Mode: 'individual' (1 nhân sự) hoặc 'shift' (cả ca làm việc)
   const [targetMode, setTargetMode] = useState<'individual' | 'shift'>('individual');
   const [shifts, setShifts] = useState<ShiftGroup[]>(initialShifts);
+  const [liveNow, setLiveNow] = useState<Date>(() => new Date());
+  const [isSyncingShifts, setIsSyncingShifts] = useState<boolean>(false);
+  const [lastShiftSyncTime, setLastShiftSyncTime] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(getTodayStr);
   const [selectedDept, setSelectedDept] = useState<string>('all');
   const [selectedShiftKey, setSelectedShiftKey] = useState<string>('');
+  const [hasManualShiftPick, setHasManualShiftPick] = useState<boolean>(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<Record<string, boolean>>({});
-  const [submittedBatchInfo, setSubmittedBatchInfo] = useState<{ count: number; names: string[]; ticketCode: string } | null>(null);
+  const [addedShiftMembers, setAddedShiftMembers] = useState<ShiftMember[]>([]);
+  const [showAddStaffPicker, setShowAddStaffPicker] = useState<boolean>(false);
+  const [addStaffSearch, setAddStaffSearch] = useState<string>('');
+  const [submittedBatchInfo, setSubmittedBatchInfo] = useState<{ count: number; names: string[]; ticketCode: string; shiftLabel?: string } | null>(null);
 
-  // Silently refresh shifts from Google Sheet if URL provided
+  const todayStr = `${liveNow.getFullYear()}-${(liveNow.getMonth() + 1).toString().padStart(2, '0')}-${liveNow.getDate().toString().padStart(2, '0')}`;
+  const liveClockHHMM = `${liveNow.getHours().toString().padStart(2, '0')}:${liveNow.getMinutes().toString().padStart(2, '0')}`;
+  const isViewingToday = selectedDate === todayStr;
+
+  // Đồng hồ thời gian thực cập nhật mỗi 15 giây khi modal đang mở
   useEffect(() => {
-    if (show && params?.shiftSheetUrl) {
-      fetchAndParseShiftWorkbook(params.shiftSheetUrl)
-        .then(data => {
-          if (data && data.shifts && data.shifts.length > 0) {
-            setShifts(data.shifts);
-          }
-        })
-        .catch(() => {});
+    if (!show) return;
+    setLiveNow(new Date());
+    const timer = setInterval(() => {
+      setLiveNow(new Date());
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [show]);
+
+  // Hàm đồng bộ trực tiếp lịch ca từ Google Sheet (chỉ đọc, không bao giờ ghi đè Sheet)
+  const handleRefreshShiftsNow = async (silent = false) => {
+    if (!silent) setIsSyncingShifts(true);
+    try {
+      const sheetUrl = params?.shiftSheetUrl || DEFAULT_SHIFT_SHEET_URL;
+      const data = await fetchAndParseShiftWorkbook(sheetUrl);
+      if (data && data.shifts && data.shifts.length > 0) {
+        setShifts(data.shifts);
+        const nowSync = new Date();
+        setLastShiftSyncTime(`${nowSync.getHours().toString().padStart(2, '0')}:${nowSync.getMinutes().toString().padStart(2, '0')}:${nowSync.getSeconds().toString().padStart(2, '0')}`);
+      }
+    } catch {
+      // Fallback giữ dữ liệu hiện có
+    } finally {
+      if (!silent) setIsSyncingShifts(false);
     }
-  }, [show, params?.shiftSheetUrl]);
+  };
+
+  // Tự động đồng bộ Google Sheet khi mở modal và định kỳ theo cấu hình khi ở chế độ Theo Ca
+  useEffect(() => {
+    if (!show) return;
+    handleRefreshShiftsNow(true);
+    if (targetMode !== 'shift') return;
+    const intervalMs = Math.max(30, params?.shiftScanIntervalSeconds || 60) * 1000;
+    const timer = setInterval(() => {
+      handleRefreshShiftsNow(true);
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [show, targetMode, params?.shiftSheetUrl, params?.shiftScanIntervalSeconds]);
 
   // Shift department options
   const departmentOptions = useMemo(() => {
@@ -233,23 +281,100 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
     });
   }, [shifts, selectedDate, selectedDept]);
 
+  // Ca đang diễn ra theo đúng thời gian thực (khi đang xem ngày hôm nay)
+  const activeRealtimeShift = useMemo(() => {
+    if (!isViewingToday) return null;
+    return findActiveRealtimeShift(matchingShifts, liveNow);
+  }, [isViewingToday, matchingShifts, liveNow]);
+
+  // Tự động chọn ca theo thời gian thực khi người dùng chưa tự chọn tay
+  useEffect(() => {
+    if (hasManualShiftPick) return;
+    if (isViewingToday) {
+      if (activeRealtimeShift) {
+        setSelectedShiftKey(`${activeRealtimeShift.department}_${activeRealtimeShift.shiftName}`);
+      } else {
+        setSelectedShiftKey(NO_REALTIME_SHIFT_KEY);
+      }
+    } else {
+      if (matchingShifts.length > 0) {
+        setSelectedShiftKey(`${matchingShifts[0].department}_${matchingShifts[0].shiftName}`);
+      } else {
+        setSelectedShiftKey(NO_REALTIME_SHIFT_KEY);
+      }
+    }
+  }, [isViewingToday, activeRealtimeShift, matchingShifts, hasManualShiftPick]);
+
   const currentShift = useMemo(() => {
-    if (!selectedShiftKey) return matchingShifts[0] || null;
-    return matchingShifts.find(s => `${s.department}_${s.shiftName}` === selectedShiftKey) || matchingShifts[0] || null;
-  }, [matchingShifts, selectedShiftKey]);
+    if (selectedShiftKey === NO_REALTIME_SHIFT_KEY) return null;
+    if (!selectedShiftKey) {
+      if (isViewingToday) return activeRealtimeShift;
+      return matchingShifts[0] || null;
+    }
+    return matchingShifts.find(s => `${s.department}_${s.shiftName}` === selectedShiftKey) || null;
+  }, [matchingShifts, selectedShiftKey, isViewingToday, activeRealtimeShift]);
+
+  // Trạng thái thiếu dữ liệu ca làm theo thời gian thực
+  const hasNoShiftDataForRealtime = !currentShift;
+
+  // Danh sách thành viên ca tổng hợp = Nhân sự từ Sheet (nếu có) + Nhân sự thêm tay (không ảnh hưởng Sheet)
+  const effectiveShiftMembers: ShiftMember[] = useMemo(() => {
+    const sheetMembers = currentShift ? currentShift.members : [];
+    const sheetIds = new Set(sheetMembers.map(m => m.id));
+    const extras = addedShiftMembers.filter(m => !sheetIds.has(m.id));
+    return [...sheetMembers, ...extras];
+  }, [currentShift, addedShiftMembers]);
+
+  // Danh sách nhân sự có thể thêm vào ca (chưa nằm trong danh sách ca hiện tại)
+  const availableStaffToAdd = useMemo(() => {
+    const existingIds = new Set(effectiveShiftMembers.map(m => m.id));
+    const term = addStaffSearch.toLowerCase().trim();
+    return staffList.filter(s => {
+      if (existingIds.has(s.id)) return false;
+      if (!term) return true;
+      return (
+        s.name.toLowerCase().includes(term) ||
+        s.id.toLowerCase().includes(term) ||
+        (s.role && s.role.toLowerCase().includes(term)) ||
+        (s.department && s.department.toLowerCase().includes(term))
+      );
+    });
+  }, [staffList, effectiveShiftMembers, addStaffSearch]);
 
   useEffect(() => {
+    const nextMap: Record<string, boolean> = {};
     if (currentShift) {
-      const initMap: Record<string, boolean> = {};
       currentShift.members.forEach(m => {
-        initMap[m.id] = true;
+        nextMap[m.id] = true;
       });
-      setSelectedMemberIds(initMap);
-      setSelectedShiftKey(`${currentShift.department}_${currentShift.shiftName}`);
-    } else {
-      setSelectedMemberIds({});
     }
+    addedShiftMembers.forEach(m => {
+      nextMap[m.id] = true;
+    });
+    setSelectedMemberIds(nextMap);
   }, [currentShift]);
+
+  const handleAddManualStaff = (staff: Staff) => {
+    const newMember: ShiftMember = {
+      id: staff.id,
+      name: staff.name,
+      role: staff.role,
+      isSelected: true,
+      isManualAdded: true,
+    };
+    setAddedShiftMembers(prev => (prev.some(m => m.id === staff.id) ? prev : [...prev, newMember]));
+    setSelectedMemberIds(prev => ({ ...prev, [staff.id]: true }));
+    setAddStaffSearch('');
+  };
+
+  const handleRemoveManualStaff = (staffId: string) => {
+    setAddedShiftMembers(prev => prev.filter(m => m.id !== staffId));
+    setSelectedMemberIds(prev => {
+      const next = { ...prev };
+      delete next[staffId];
+      return next;
+    });
+  };
 
   const handleToggleMember = (id: string) => {
     setSelectedMemberIds(prev => ({
@@ -259,27 +384,16 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
   };
 
   const handleSelectAllMembers = (select: boolean) => {
-    if (!currentShift) return;
     const nextMap: Record<string, boolean> = {};
-    currentShift.members.forEach(m => {
+    effectiveShiftMembers.forEach(m => {
       nextMap[m.id] = select;
     });
     setSelectedMemberIds(nextMap);
   };
 
   const selectedMembersCount = useMemo(() => {
-    return Object.values(selectedMemberIds).filter(Boolean).length;
-  }, [selectedMemberIds]);
-
-  // Khi chuyển sang chế độ chấm theo ca, nếu ngày hôm nay không có ca thì tự động chọn ngày gần nhất có ca
-  useEffect(() => {
-    if (targetMode === 'shift' && availableDatesForDept.length > 0) {
-      if (!availableDatesForDept.includes(selectedDate)) {
-        const bestDate = closestDateForDept || availableDatesForDept[availableDatesForDept.length - 1];
-        if (bestDate) setSelectedDate(bestDate);
-      }
-    }
-  }, [targetMode, selectedDept, availableDatesForDept, closestDateForDept, selectedDate]);
+    return effectiveShiftMembers.filter(m => selectedMemberIds[m.id]).length;
+  }, [effectiveShiftMembers, selectedMemberIds]);
 
   useEffect(() => {
     if (show) {
@@ -291,7 +405,12 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
         setTargetMode('individual');
       }
       setSubmittedBatchInfo(null);
+      setLiveNow(new Date());
       setSelectedDate(getTodayStr());
+      setHasManualShiftPick(false);
+      setAddedShiftMembers([]);
+      setShowAddStaffPicker(false);
+      setAddStaffSearch('');
 
       if (initialType === 'noi_quy') {
         setFormCategory('policy');
@@ -463,13 +582,9 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
     }
 
     if (targetMode === 'shift') {
-      if (!currentShift) {
-        alert('Không tìm thấy ca làm việc phù hợp cho ngày đã chọn!');
-        return;
-      }
-      const selectedMembers = currentShift.members.filter(m => selectedMemberIds[m.id]);
+      const selectedMembers = effectiveShiftMembers.filter(m => selectedMemberIds[m.id]);
       if (selectedMembers.length === 0) {
-        alert('Vui lòng chọn ít nhất một nhân sự trong ca làm việc!');
+        alert('⚠️ Vui lòng chọn hoặc bấm "➕ Thêm nhân sự vào ca" để chọn ít nhất một nhân sự cần đánh giá!');
         return;
       }
     }
@@ -553,18 +668,35 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      if (targetMode === 'shift' && currentShift) {
-        const selectedMembers = currentShift.members.filter(m => selectedMemberIds[m.id]);
+      if (targetMode === 'shift') {
+        const selectedMembers = effectiveShiftMembers.filter(m => selectedMemberIds[m.id]);
         const allMemberNames = selectedMembers.map(m => m.name);
+        const manualAddedIds = new Set(addedShiftMembers.map(m => m.id));
+        const manualAddedSelectedNames = selectedMembers.filter(m => manualAddedIds.has(m.id)).map(m => m.name);
         const generatedShift = generateTicketCode('ca', selectedDate, existingIncidents || []);
+
+        const isNoShiftData = !currentShift;
+        const shiftLabel = currentShift ? currentShift.shiftName : 'Chưa có dữ liệu ca làm';
+        const deptLabel = currentShift
+          ? currentShift.department
+          : (selectedDept === 'all' ? 'Chưa cập nhật bộ phận' : selectedDept);
+        const nowHHMM = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+        const shiftContextNote = isNoShiftData
+          ? `[Đánh giá tập thể ca]: Chưa có dữ liệu ca làm (${deptLabel} - ngày ${formatDateDisplayVN(selectedDate)}, thời điểm ${nowHHMM}).\nNhân sự được đánh giá (thêm tay, không thay đổi Google Sheet): ${allMemberNames.join(', ')}.`
+          : `[Đánh giá tập thể ca]: ${currentShift.department} - ${currentShift.shiftName} ngày ${formatDateDisplayVN(selectedDate)} (${currentShift.location}).\nCác thành viên cùng ca: ${allMemberNames.join(', ')}.${
+              manualAddedSelectedNames.length > 0
+                ? `\nNhân sự thêm vào ca để đánh giá (không thay đổi Sheet): ${manualAddedSelectedNames.join(', ')}.`
+                : ''
+            }`;
 
         const recordsToSubmit: IncidentRecord[] = selectedMembers.map((member, idx) => {
           const fullStaff = staffList.find(s => s.id === member.id) || {
             id: member.id,
             name: member.name,
             role: member.role || 'Nhân sự',
-            department: currentShift.department,
-            line: currentShift.department,
+            department: deptLabel,
+            line: deptLabel,
           };
           return {
             id: `${generatedShift.ticketCode}-${idx + 1}-${member.id}`,
@@ -575,8 +707,8 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
             targetId: member.id,
             targetName: member.name,
             targetRole: (fullStaff as any).role || member.role || 'Nhân sự ca làm',
-            title: `[CA: ${currentShift.shiftName}] ${formattedTitle}`,
-            description: `${description}\n\n[Đánh giá tập thể ca]: ${currentShift.department} - ${currentShift.shiftName} ngày ${selectedDate} (${currentShift.location}).\nCác thành viên cùng ca: ${allMemberNames.join(', ')}.`,
+            title: `[CA: ${shiftLabel}] ${formattedTitle}`,
+            description: `${description}\n\n${shiftContextNote}`,
             severity: mappedSeverity,
             date: realtimeStr,
             createdAt: now.toISOString(),
@@ -602,11 +734,14 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
           count: selectedMembers.length,
           names: allMemberNames,
           ticketCode: generatedShift.ticketCode,
+          shiftLabel,
         });
         setTitle('');
         setDescription('');
         setSelectedCategoryId('');
         setQuestionId('');
+        setAddedShiftMembers([]);
+        setShowAddStaffPicker(false);
         setImagePreview(null);
       } else {
         const generated = generateTicketCode(recordType, now, existingIncidents || []);
@@ -1049,19 +1184,66 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                     </div>
                   </>
                 ) : (
-                  /* SHIFT MODE PICKER & MEMBERS CHECKLIST */
+                  /* SHIFT MODE PICKER & MEMBERS CHECKLIST (REALTIME + MANUAL ADD STAFF) */
                   <div className="space-y-2.5 p-3 rounded-2xl bg-gradient-to-br from-[#1B4332]/5 to-[#2D6A4F]/10 border border-emerald-900/15">
+                    {/* Realtime Status Header */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap pb-1.5 border-b border-emerald-900/10">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#1B4332]">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${
+                          isViewingToday && activeRealtimeShift ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                        }`} />
+                        <span>
+                          Thời gian thực: <strong>{liveClockHHMM}</strong> ({formatDateDisplayVN(todayStr)})
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {lastShiftSyncTime && (
+                          <span className="text-[10px] text-slate-500 font-medium hidden sm:inline">
+                            Đồng bộ: {lastShiftSyncTime}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRefreshShiftsNow(false)}
+                          disabled={isSyncingShifts}
+                          className="px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-200 text-[10px] font-extrabold text-emerald-800 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          title="Đồng bộ mới nhất từ Google Sheet"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${isSyncingShifts ? 'animate-spin' : ''}`} />
+                          <span>{isSyncingShifts ? 'Đang tải...' : 'Đồng bộ Sheet'}</span>
+                        </button>
+                      </div>
+                    </div>
+
                     {/* Date & Department Selectors */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-emerald-700" />
-                          <span>Ngày làm việc</span>
+                        <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3 text-emerald-700" />
+                            <span>Ngày làm việc</span>
+                          </span>
+                          {!isViewingToday && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedDate(todayStr);
+                                setHasManualShiftPick(false);
+                              }}
+                              className="text-[10px] text-emerald-700 font-black underline cursor-pointer"
+                            >
+                              Về hôm nay
+                            </button>
+                          )}
                         </label>
                         <input
                           type="date"
                           value={selectedDate}
-                          onChange={(e) => setSelectedDate(e.target.value)}
+                          onChange={(e) => {
+                            setSelectedDate(e.target.value);
+                            setHasManualShiftPick(false);
+                          }}
                           className="w-full p-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#1B4332]"
                         />
                       </div>
@@ -1075,7 +1257,7 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                           value={selectedDept}
                           onChange={(e) => {
                             setSelectedDept(e.target.value);
-                            setSelectedShiftKey('');
+                            setHasManualShiftPick(false);
                           }}
                           className="w-full p-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#1B4332]"
                         >
@@ -1087,94 +1269,250 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Shift Selector */}
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-emerald-700" />
-                        <span>Ca làm việc trên Sheet ({matchingShifts.length} ca tìm thấy)</span>
-                      </label>
+                    {/* Shift Selector (Realtime-aware) */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-1 flex-wrap">
+                        <label className="block text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-emerald-700" />
+                          <span>Ca làm việc theo thời gian thực</span>
+                        </label>
+                        {isViewingToday && activeRealtimeShift && currentShift && isShiftActiveAtTime(currentShift.shiftName, liveNow) ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">
+                            🟢 Đang trong ca ({currentShift.shiftName})
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">
+                            ⚠️ {currentShift ? 'Ngoài khung giờ thực' : 'Chưa có dữ liệu ca làm'}
+                          </span>
+                        )}
+                      </div>
+
                       {matchingShifts.length > 0 ? (
                         <select
-                          value={currentShift ? `${currentShift.department}_${currentShift.shiftName}` : ''}
-                          onChange={(e) => setSelectedShiftKey(e.target.value)}
-                          className="w-full p-2 rounded-xl bg-white border border-emerald-300 text-xs font-black text-[#1B4332]"
+                          value={currentShift ? `${currentShift.department}_${currentShift.shiftName}` : NO_REALTIME_SHIFT_KEY}
+                          onChange={(e) => {
+                            setHasManualShiftPick(true);
+                            setSelectedShiftKey(e.target.value);
+                          }}
+                          className={`w-full p-2 rounded-xl bg-white border text-xs font-black ${
+                            currentShift ? 'border-emerald-300 text-[#1B4332]' : 'border-amber-300 text-amber-900'
+                          }`}
                         >
-                          {matchingShifts.map((s, idx) => (
-                            <option key={`${s.department}_${s.shiftName}_${idx}`} value={`${s.department}_${s.shiftName}`}>
-                              [{s.department}] {s.shiftName} — {s.members.length} nhân sự ({s.location})
-                            </option>
-                          ))}
+                          <option value={NO_REALTIME_SHIFT_KEY}>
+                            ⚠️ Chưa có dữ liệu ca làm {isViewingToday ? `(không khớp giờ thực ${liveClockHHMM})` : '(tự thêm nhân sự đánh giá)'}
+                          </option>
+                          {matchingShifts.map((s, idx) => {
+                            const isLive = isViewingToday && isShiftActiveAtTime(s.shiftName, liveNow);
+                            return (
+                              <option key={`${s.department}_${s.shiftName}_${idx}`} value={`${s.department}_${s.shiftName}`}>
+                                {isLive ? '🟢 [ĐANG TRONG CA] ' : ''}[{s.department}] {s.shiftName} — {s.members.length} nhân sự ({s.location})
+                              </option>
+                            );
+                          })}
                         </select>
                       ) : (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
-                          ⚠️ Không tìm thấy ca làm việc cho ngày <strong>{selectedDate}</strong>.
-                          {availableDatesForDept.length > 0 && (
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 space-y-1">
+                          <div className="font-black flex items-center gap-1.5">
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <span>Chưa có dữ liệu ca làm</span>
+                          </div>
+                          <p className="text-[10px] text-amber-900 leading-relaxed font-medium">
+                            Ngày <strong>{formatDateDisplayVN(selectedDate)}</strong> ({isViewingToday ? `giờ thực ${liveClockHHMM}` : 'ngày đã chọn'}) chưa được cập nhật lịch ca trên Google Sheet. Phiếu đánh giá sẽ ghi chú <strong>"Chưa có dữ liệu ca làm"</strong> — bạn có thể thêm nhân sự trực tiếp bên dưới để đánh giá ngay.
+                          </p>
+                          {availableDatesForDept.length > 0 && closestDateForDept && (
                             <button
                               type="button"
-                              onClick={() => setSelectedDate(closestDateForDept || availableDatesForDept[0])}
-                              className="ml-1 text-emerald-700 font-black underline cursor-pointer"
+                              onClick={() => {
+                                setSelectedDate(closestDateForDept);
+                                setHasManualShiftPick(false);
+                              }}
+                              className="text-[10px] text-emerald-800 font-black underline cursor-pointer"
                             >
-                              Chuyển về ngày gần nhất ({closestDateForDept || availableDatesForDept[0]})
+                              Hoặc xem ngày gần nhất có lịch trên Sheet ({formatDateDisplayVN(closestDateForDept)})
                             </button>
                           )}
                         </div>
                       )}
+
+                      {matchingShifts.length > 0 && hasNoShiftDataForRealtime && (
+                        <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900 font-medium leading-relaxed">
+                          ⚠️ <strong>Chưa có dữ liệu ca làm</strong> khớp thời điểm <strong>{liveClockHHMM}</strong> ngày <strong>{formatDateDisplayVN(selectedDate)}</strong>. Bạn có thể chọn ca khác trong danh sách trên hoặc bấm <strong>"➕ Thêm nhân sự vào ca"</strong> bên dưới để đánh giá ngay (phiếu sẽ ghi chú "Chưa có dữ liệu ca làm").
+                        </div>
+                      )}
                     </div>
 
-                    {/* Members Checklist */}
-                    {currentShift && currentShift.members.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-extrabold text-[#1B4332] flex items-center gap-1">
-                            <Users className="w-3.5 h-3.5 text-emerald-700" />
-                            <span>Nhân sự trong ca ({selectedMembersCount}/{currentShift.members.length} đã chọn):</span>
-                          </span>
-                          <div className="flex items-center gap-1">
+                    {/* Members Checklist + Manual Add Staff (KHÔNG làm thay đổi Google Sheet) */}
+                    <div className="space-y-2 pt-1">
+                      <div className="flex items-center justify-between gap-1.5 flex-wrap text-[11px]">
+                        <span className="font-extrabold text-[#1B4332] flex items-center gap-1">
+                          <Users className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>Nhân sự đánh giá ({selectedMembersCount}/{effectiveShiftMembers.length} đã chọn):</span>
+                        </span>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => setShowAddStaffPicker(prev => !prev)}
+                            className="text-[10px] bg-[#1B4332] hover:bg-emerald-900 text-white font-black px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer shadow-2xs"
+                          >
+                            <UserPlus className="w-3 h-3" />
+                            <span>{showAddStaffPicker ? 'Đóng chọn NV' : 'Thêm nhân sự vào ca'}</span>
+                          </button>
+                          {effectiveShiftMembers.length > 0 && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleSelectAllMembers(true)}
+                                className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold px-1.5 py-0.5 rounded bg-white border border-emerald-200 cursor-pointer"
+                              >
+                                ✓ Hết
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSelectAllMembers(false)}
+                                className="text-[10px] text-slate-500 hover:text-slate-800 font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 cursor-pointer"
+                              >
+                                ✕ Bỏ
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Inline Picker: Thêm nhân sự vào ca (Không làm thay đổi Google Sheet) */}
+                      {showAddStaffPicker && (
+                        <div className="p-2.5 rounded-xl bg-white border-2 border-emerald-300 space-y-2 shadow-sm">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-extrabold text-[#1B4332] flex items-center gap-1">
+                              <UserPlus className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>Thêm nhân sự vào ca để đánh giá</span>
+                            </span>
                             <button
                               type="button"
-                              onClick={() => handleSelectAllMembers(true)}
-                              className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold px-1.5 py-0.5 rounded bg-white border border-emerald-200 cursor-pointer"
+                              onClick={() => setShowAddStaffPicker(false)}
+                              className="text-slate-400 hover:text-slate-700 font-bold text-xs px-1 cursor-pointer"
                             >
-                              ✓ Chọn hết
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSelectAllMembers(false)}
-                              className="text-[10px] text-slate-500 hover:text-slate-800 font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 cursor-pointer"
-                            >
-                              ✕ Bỏ chọn
+                              ✕
                             </button>
                           </div>
-                        </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto p-1.5 bg-white/90 rounded-xl border border-emerald-900/10">
-                          {currentShift.members.map((m) => {
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                              type="text"
+                              placeholder="Tìm tên, mã NV (TTX...), bộ phận để thêm vào ca..."
+                              value={addStaffSearch}
+                              onChange={(e) => setAddStaffSearch(e.target.value)}
+                              className="w-full pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-800 focus:outline-none focus:border-emerald-500"
+                            />
+                            {addStaffSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setAddStaffSearch('')}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
+                            {availableStaffToAdd.length === 0 ? (
+                              <p className="text-[10px] text-slate-500 text-center py-2">
+                                Không còn nhân sự phù hợp để thêm.
+                              </p>
+                            ) : (
+                              availableStaffToAdd.slice(0, 20).map((s) => (
+                                <button
+                                  key={s.id}
+                                  type="button"
+                                  onClick={() => handleAddManualStaff(s)}
+                                  className="w-full flex items-center justify-between gap-2 p-1.5 px-2 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-300 text-left transition-all cursor-pointer"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-[11px] font-black text-slate-800 truncate">
+                                      [{s.id}] {s.name}
+                                    </div>
+                                    <div className="text-[10px] text-slate-500 truncate">
+                                      {s.role} • {s.department}
+                                    </div>
+                                  </div>
+                                  <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">
+                                    + Thêm
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+
+                          <p className="text-[10px] text-emerald-800 bg-emerald-50/70 px-2 py-1 rounded-lg border border-emerald-200/80 font-medium">
+                            🔒 Chỉ bổ sung cho phiếu đánh giá này — hoàn toàn <strong>không làm thay đổi</strong> dữ liệu lịch ca trên Google Sheet.
+                          </p>
+                        </div>
+                      )}
+
+                      {effectiveShiftMembers.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto p-1.5 bg-white/90 rounded-xl border border-emerald-900/10">
+                          {effectiveShiftMembers.map((m) => {
                             const isChecked = Boolean(selectedMemberIds[m.id]);
+                            const isManual = Boolean(m.isManualAdded);
                             return (
-                              <label
+                              <div
                                 key={m.id}
-                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
+                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs transition-all ${
                                   isChecked
-                                    ? 'bg-emerald-50/80 border-emerald-300 text-[#1B4332] font-bold'
+                                    ? isManual
+                                      ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-bold'
+                                      : 'bg-emerald-50/80 border-emerald-300 text-[#1B4332] font-bold'
                                     : 'bg-white border-slate-200 text-slate-500 opacity-60'
                                 }`}
                               >
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  onChange={() => handleToggleMember(m.id)}
-                                  className="w-3.5 h-3.5 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="truncate text-[11px] font-black">{m.name}</div>
-                                  <div className="text-[10px] opacity-75 truncate">{m.role || 'Nhân sự ca'}</div>
-                                </div>
-                              </label>
+                                <label className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={isChecked}
+                                    onChange={() => handleToggleMember(m.id)}
+                                    className="w-3.5 h-3.5 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer shrink-0"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="truncate text-[11px] font-black flex items-center gap-1">
+                                      <span className="truncate">{m.name}</span>
+                                      {isManual && (
+                                        <span className="shrink-0 px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 text-[9px] font-black border border-blue-200">
+                                          + Ngoài Sheet
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="text-[10px] opacity-75 truncate">{m.role || 'Nhân sự ca'}</div>
+                                  </div>
+                                </label>
+                                {isManual && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveManualStaff(m.id)}
+                                    className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-rose-50 cursor-pointer shrink-0"
+                                    title="Bỏ nhân sự thêm ngoài Sheet"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             );
                           })}
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        <div className="p-3 rounded-xl bg-white/80 border border-dashed border-slate-300 text-center text-[11px] text-slate-500 space-y-1.5">
+                          <p className="font-semibold">Chưa có nhân sự nào trong danh sách ca hiện tại.</p>
+                          <button
+                            type="button"
+                            onClick={() => setShowAddStaffPicker(true)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1B4332] text-white text-[11px] font-bold hover:bg-emerald-900 cursor-pointer"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            <span>Bấm để thêm nhân sự vào ca</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

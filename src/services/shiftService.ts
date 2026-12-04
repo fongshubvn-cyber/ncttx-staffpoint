@@ -12,6 +12,7 @@ export interface ShiftMember {
   outTime?: string;
   ot?: string;
   isSelected?: boolean;
+  isManualAdded?: boolean; // Đánh dấu nhân sự do người đánh giá thêm tay (không ghi đè Google Sheet)
 }
 
 export interface ShiftGroup {
@@ -332,4 +333,72 @@ export function convertSheetStaffToStaff(rec: SheetStaffRecord): Staff {
     jobLevel: isChuyenVien ? 'Chuyên viên' : rec.status === 'Thử việc' ? 'Tập sự' : 'Nhân viên',
     policyScore: 100,
   };
+}
+
+/**
+ * Phân tích khung giờ bắt đầu & kết thúc (tính theo phút từ 00:00) từ tên ca làm việc
+ * Hỗ trợ các định dạng: "06:30-14:30", "14:00 - 22:00", "7h30-15h30", "Ca sáng", "Ca chiều", "Ca tối"
+ */
+export function parseShiftTimeRange(shiftName: string): { startMinutes: number; endMinutes: number } | null {
+  if (!shiftName) return null;
+  const cleaned = shiftName.trim();
+
+  // Khớp định dạng HH:MM-HH:MM hoặc HHhMM-HHhMM
+  const match = cleaned.match(/(\d{1,2})\s*[:hH]\s*(\d{2})\s*[-–—~]\s*(\d{1,2})\s*[:hH]\s*(\d{2})/);
+  if (match) {
+    const startH = parseInt(match[1], 10);
+    const startM = parseInt(match[2], 10);
+    const endH = parseInt(match[3], 10);
+    const endM = parseInt(match[4], 10);
+    if (startH >= 0 && startH <= 24 && endH >= 0 && endH <= 24) {
+      const startMinutes = startH * 60 + startM;
+      let endMinutes = endH * 60 + endM;
+      if (endMinutes <= startMinutes) {
+        endMinutes += 24 * 60; // Ca qua đêm
+      }
+      return { startMinutes, endMinutes };
+    }
+  }
+
+  // Fallback theo tên ca chữ nếu không ghi rõ giờ
+  const lower = cleaned.toLowerCase();
+  if (lower.includes('sáng')) return { startMinutes: 6 * 60, endMinutes: 14 * 60 };
+  if (lower.includes('trưa')) return { startMinutes: 10 * 60, endMinutes: 18 * 60 };
+  if (lower.includes('chiều')) return { startMinutes: 14 * 60, endMinutes: 22 * 60 };
+  if (lower.includes('tối')) return { startMinutes: 17 * 60, endMinutes: 23 * 60 };
+
+  return null;
+}
+
+/**
+ * Kiểm tra ca làm việc có đang diễn ra tại thời điểm hiện tại (now) hay không
+ */
+export function isShiftActiveAtTime(shiftName: string, now: Date = new Date()): boolean {
+  const range = parseShiftTimeRange(shiftName);
+  if (!range) return false;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  if (range.endMinutes > 24 * 60) {
+    // Ca qua đêm: kiểm tra khung buổi tối hoặc rạng sáng hôm sau
+    return nowMinutes >= range.startMinutes || (nowMinutes + 24 * 60) <= range.endMinutes;
+  }
+  return nowMinutes >= range.startMinutes && nowMinutes <= range.endMinutes;
+}
+
+/**
+ * Tìm ca làm việc đang hoạt động theo thời gian thực trong danh sách ca của ngày hôm nay
+ */
+export function findActiveRealtimeShift(shiftsForToday: ShiftGroup[], now: Date = new Date()): ShiftGroup | null {
+  if (!shiftsForToday || shiftsForToday.length === 0) return null;
+  const active = shiftsForToday.find(s => isShiftActiveAtTime(s.shiftName, now));
+  return active || null;
+}
+
+/**
+ * Định dạng ngày YYYY-MM-DD -> DD/MM/YYYY
+ */
+export function formatDateDisplayVN(dateStr: string): string {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return dateStr;
 }

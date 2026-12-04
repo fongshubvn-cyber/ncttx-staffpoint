@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.043] - 04/12/2026 15:13
+* **Mô tả:** Cap nhat ca lam theo thoi gian thuc, note Chua co du lieu ca lam va them nhan su vao ca khong anh huong Sheet
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.042] - 04/12/2026 15:02
 * **Mô tả:** \
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
