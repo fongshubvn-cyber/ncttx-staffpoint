@@ -136,13 +136,79 @@ export const saveToCloud = async (docName: string, data: any) => {
   }
 };
 
+const incidentImageCache = new Map<string, string>();
+
+/**
+ * Tách ảnh minh chứng (base64) ra document riêng `ncttx_data/img_<id>` để document `ncttx_data/incidents`
+ * không bao giờ chạm giới hạn cứng 1 MiB (1,048,576 bytes) của Firestore.
+ * Nếu ảnh đã ở dạng `cloud:img_...` hoặc URL HTTP thì giữ nguyên.
+ */
+export const saveIncidentImage = async (imageDataUrl: string, keyHint?: string): Promise<string> => {
+  if (!imageDataUrl) return '';
+  if (!imageDataUrl.startsWith('data:image/')) {
+    return imageDataUrl;
+  }
+  if (!isFirebaseConfigured()) {
+    return imageDataUrl;
+  }
+
+  const safeHint = (keyHint || 'photo').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+  const docId = `img_${safeHint}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const docRef = doc(db, 'ncttx_data', docId);
+  await setDoc(docRef, {
+    imageUrl: imageDataUrl,
+    createdAt: new Date().toISOString(),
+  });
+  const refStr = `cloud:${docId}`;
+  incidentImageCache.set(refStr, imageDataUrl);
+  return refStr;
+};
+
+/**
+ * Giải mã tham chiếu ảnh `cloud:img_...` thành Data URL thực để hiển thị (có cache RAM).
+ */
+export const resolveIncidentImage = async (imageUrlOrRef?: string | null): Promise<string | null> => {
+  if (!imageUrlOrRef) return null;
+  if (!imageUrlOrRef.startsWith('cloud:')) {
+    return imageUrlOrRef;
+  }
+  const cached = incidentImageCache.get(imageUrlOrRef);
+  if (cached) return cached;
+
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const docId = imageUrlOrRef.slice('cloud:'.length);
+    const docRef = doc(db, 'ncttx_data', docId);
+    const snapshot = await getDoc(docRef);
+    if (snapshot.exists()) {
+      const data = snapshot.data();
+      const url = data?.imageUrl || data?.payload || null;
+      if (typeof url === 'string' && url) {
+        incidentImageCache.set(imageUrlOrRef, url);
+        return url;
+      }
+    }
+    return null;
+  } catch (err) {
+    console.error('Lỗi tải ảnh minh chứng từ Cloud:', err);
+    return null;
+  }
+};
+
 /**
  * Lưu 1 phiếu ghi nhận / đánh giá mới lên Firestore sử dụng Transaction để đảm bảo
  * khi nhiều người cùng đánh giá cùng lúc không bao giờ bị ghi đè hay mất dữ liệu.
+ * Tự động tách ảnh minh chứng base64 ra document riêng để tránh lỗi tràn 1 MiB.
  */
 export const saveIncidentAtomic = async (incident: any): Promise<boolean> => {
   if (!isFirebaseConfigured() || !incident || !incident.id) return false;
   try {
+    let recordToSave = incident;
+    if (typeof incident.imageUrl === 'string' && incident.imageUrl.startsWith('data:image/')) {
+      const imageRef = await saveIncidentImage(incident.imageUrl, incident.ticketCode || incident.id);
+      recordToSave = { ...incident, imageUrl: imageRef };
+    }
+
     const docRef = doc(db, 'ncttx_data', 'incidents');
     await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(docRef);
@@ -155,13 +221,13 @@ export const saveIncidentAtomic = async (incident: any): Promise<boolean> => {
       }
 
       // Kiểm tra xem incident đã tồn tại hay chưa
-      const existingIdx = currentList.findIndex(item => item && item.id === incident.id);
+      const existingIdx = currentList.findIndex(item => item && item.id === recordToSave.id);
       let updatedList: any[];
       if (existingIdx >= 0) {
         updatedList = [...currentList];
-        updatedList[existingIdx] = incident;
+        updatedList[existingIdx] = recordToSave;
       } else {
-        updatedList = [incident, ...currentList];
+        updatedList = [recordToSave, ...currentList];
       }
 
       transaction.set(docRef, {
@@ -290,10 +356,12 @@ export const syncIncidentsToCloudAtomic = async (incidentsToSync: any[]): Promis
         updatedAt: new Date().toISOString()
       }, { merge: true });
       updateCloudState('connected', null);
-    } catch (setDocErr) {
+      return incidentsToSync;
+    } catch (setDocErr: any) {
       console.error('Lỗi setDoc fallback:', setDocErr);
+      updateCloudState('error', setDocErr?.message || String(setDocErr));
+      throw setDocErr;
     }
-    return incidentsToSync;
   }
 };
 

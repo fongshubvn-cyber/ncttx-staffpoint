@@ -1,7 +1,7 @@
 {
   "name": "ncttx-staffpoint",
   "private": true,
-  "version": "1.043",
+  "version": "1.044",
   "type": "module",
   "scripts": {
     "dev": "vite",

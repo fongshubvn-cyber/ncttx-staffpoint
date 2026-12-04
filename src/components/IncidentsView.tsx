@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CloudImage } from './CloudImage';
 import { 
   IncidentRecord, 
   Staff, 
@@ -443,11 +444,11 @@ export const IncidentsView: React.FC<IncidentsViewProps> = ({
                     <p className="text-[10px] font-bold text-slate-500 flex items-center space-x-1">
                       <span>🖼️ Hình ảnh minh chứng đính kèm:</span>
                     </p>
-                    <img
+                    <CloudImage
                       src={incident.imageUrl}
                       alt="Minh chứng đính kèm"
                       className="w-full max-h-56 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-95 transition-opacity"
-                      onClick={() => window.open(incident.imageUrl, '_blank')}
+                      onClick={(url) => window.open(url, '_blank')}
                     />
                   </div>
                 )}

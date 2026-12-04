@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Staff, IncidentRecord, Question, ParameterConfig, AuthUser } from '../../types';
+import { CloudImage } from '../CloudImage';
 import { 
   getSalaryTierBadge, 
   calculateTotalScoreForStaff, 
@@ -637,7 +638,7 @@ export const Option1SummaryView: React.FC<Option1SummaryViewProps> = ({
                           <h4 className="text-sm font-bold text-slate-900 mt-1">{incident.title}</h4>
                           <p className="text-xs text-slate-600 mt-1 leading-relaxed">{incident.description}</p>
                           {incident.imageUrl && (
-                            <img
+                            <CloudImage
                               src={incident.imageUrl}
                               alt="Minh chứng"
                               className="mt-2 w-24 h-16 object-cover rounded-lg border border-slate-200"

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Staff, Question, DepartmentLine, IncidentRecord, IncidentType, SeverityLevel, ParameterConfig, AuthUser, EvaluationCategory } from '../types';
 import { isManagementRole, isSystemAdmin, generateTicketCode, getIncidentDisplayCode } from '../utils/calculator';
+import { saveIncidentImage } from '../config/firebase';
 import { initialPolicyRules, initialEvaluationCategories } from '../data/seedData';
 import {
   Trophy, Megaphone, Gift, Info, CheckCircle2, ShieldCheck, UserCheck, Search, Check, X,
@@ -690,6 +691,12 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                 : ''
             }`;
 
+        // Nếu có ảnh minh chứng: chỉ upload 1 lần duy nhất ra document ảnh riêng trên Cloud, dùng chung cho toàn bộ nhân sự ca
+        let sharedImageRef: string | undefined = undefined;
+        if (imagePreview) {
+          sharedImageRef = await saveIncidentImage(imagePreview, generatedShift.ticketCode);
+        }
+
         const recordsToSubmit: IncidentRecord[] = selectedMembers.map((member, idx) => {
           const fullStaff = staffList.find(s => s.id === member.id) || {
             id: member.id,
@@ -721,18 +728,27 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
             categoryName: resolvedCategoryName,
             targetPillar: resolvedPillar,
             groupCode: resolvedGroupCode,
-            imageUrl: imagePreview || undefined,
+            imageUrl: sharedImageRef || undefined,
           };
         });
 
+        const savedRecords: IncidentRecord[] = [];
         for (const record of recordsToSubmit) {
-          await Promise.resolve(onAddIncident(record));
+          const ok = await Promise.resolve(onAddIncident(record));
+          if (ok !== false) {
+            savedRecords.push(record);
+          }
         }
 
-        setSubmittedSuccess(recordsToSubmit[0]);
+        if (savedRecords.length === 0) {
+          // Tất cả đều thất bại ghi Cloud -> tuyệt đối KHÔNG hiện màn hình "Lập Phiếu Thành Công!"
+          return;
+        }
+
+        setSubmittedSuccess(savedRecords[0]);
         setSubmittedBatchInfo({
-          count: selectedMembers.length,
-          names: allMemberNames,
+          count: savedRecords.length,
+          names: savedRecords.map(r => r.targetName),
           ticketCode: generatedShift.ticketCode,
           shiftLabel,
         });

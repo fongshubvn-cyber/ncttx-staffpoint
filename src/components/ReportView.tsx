@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { CloudImage } from './CloudImage';
 import { Staff, IncidentRecord, DepartmentLine, ParameterConfig, AuthUser, Question } from '../types';
 import { exportReportToGoogleSheet, exportBatchMonthlyToGoogleSheet } from '../utils/exportDrive';
 import { getStaffCriteriaBreakdown, getTrackScoreDetails } from '../utils/reportHelper';
@@ -651,11 +652,11 @@ export const ReportView: React.FC<ReportViewProps> = ({
                             <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
                             <span>Hình ảnh minh chứng lỗi vi phạm:</span>
                           </p>
-                          <img 
+                          <CloudImage 
                             src={v.imageUrl} 
                             alt="Minh chứng vi phạm" 
                             className="w-full max-h-56 object-cover rounded-xl border border-amber-400 shadow-sm cursor-pointer hover:opacity-95 transition-opacity"
-                            onClick={() => window.open(v.imageUrl, '_blank')}
+                            onClick={(url) => window.open(url, '_blank')}
                           />
                         </div>
                       )}
@@ -732,11 +733,11 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
                     {r.imageUrl && (
                       <div className="pt-1">
-                        <img 
+                        <CloudImage 
                           src={r.imageUrl} 
                           alt="Minh chứng khen thưởng" 
                           className="w-full max-h-48 object-cover rounded-xl border border-emerald-300 cursor-pointer hover:opacity-95 transition-opacity"
-                          onClick={() => window.open(r.imageUrl, '_blank')}
+                          onClick={(url) => window.open(url, '_blank')}
                         />
                       </div>
                     )}
@@ -928,7 +929,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
                     {inc.imageUrl && (
                       <div className="pt-0.5">
-                        <img 
+                        <CloudImage 
                           src={inc.imageUrl} 
                           alt="Minh chứng" 
                           className="w-full max-h-44 object-cover rounded-xl border border-slate-200"

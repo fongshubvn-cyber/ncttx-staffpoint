@@ -41,6 +41,7 @@ import {
   saveToCloud,
   fetchDocFromCloud,
   saveIncidentAtomic,
+  saveIncidentImage,
   syncIncidentsToCloudAtomic
 } from './config/firebase';
 import {
@@ -814,58 +815,65 @@ export function App() {
   // Chỉ gửi thông báo cho Người Lập & Người Bị Lập khi và chỉ khi phiếu đã được ghi nhận thành công vào Database Cloud
   const handleAddIncident = async (newIncident: IncidentRecord): Promise<boolean> => {
     try {
+      // 0. Nếu có ảnh minh chứng base64 thô -> tách ra document ảnh riêng trên Cloud ngay
+      let incidentToSave = newIncident;
+      if (typeof newIncident.imageUrl === 'string' && newIncident.imageUrl.startsWith('data:image/')) {
+        const imageRef = await saveIncidentImage(newIncident.imageUrl, newIncident.ticketCode || newIncident.id);
+        incidentToSave = { ...newIncident, imageUrl: imageRef };
+      }
+
       // 1. Ghi nhận trực tiếp vào Firestore Database bằng Atomic Transaction
-      const isSaved = await saveIncidentAtomic(newIncident);
+      const isSaved = await saveIncidentAtomic(incidentToSave);
 
       if (!isSaved) {
         console.warn('saveIncidentAtomic failed, retrying with syncIncidentsToCloudAtomic...');
         const currentList = JSON.parse(localStorage.getItem('ncttx_incidents') || '[]');
-        const retryResult = await syncIncidentsToCloudAtomic([newIncident, ...currentList]);
-        const confirmedInCloud = retryResult.some(i => i && i.id === newIncident.id);
+        const retryResult = await syncIncidentsToCloudAtomic([incidentToSave, ...currentList]);
+        const confirmedInCloud = Array.isArray(retryResult) && retryResult.some(i => i && i.id === incidentToSave.id);
         if (!confirmedInCloud) {
-          throw new Error('Trường dữ liệu không phản hồi hoặc mất kết nối mạng.');
+          throw new Error('Trường dữ liệu Cloud không xác nhận lưu phiếu (vui lòng kiểm tra dung lượng/mạng).');
         }
       }
 
       // Đánh dấu mã phiếu đã được xử lý để tránh snapshot Cloud dội về gửi lặp thông báo
-      knownIncidentIdsRef.current.add(newIncident.id);
+      knownIncidentIdsRef.current.add(incidentToSave.id);
 
       // 2. KHI VÀ CHỈ KHI DATABASE ĐÃ GHI NHẬN THÀNH CÔNG:
       // Cập nhật State local & LocalStorage
       setIncidents(prev => {
-        const updated = [newIncident, ...prev.filter(i => i.id !== newIncident.id)];
+        const updated = [incidentToSave, ...prev.filter(i => i.id !== incidentToSave.id)];
         localStorage.setItem('ncttx_incidents', JSON.stringify(updated));
         return updated;
       });
 
       // Áp dụng điểm số
-      if (newIncident.status === 'Đã duyệt' || newIncident.status === 'Đã ghi nhận' || newIncident.type === 'vi_pham') {
-        applyIncidentScoreImpact(newIncident);
+      if (incidentToSave.status === 'Đã duyệt' || incidentToSave.status === 'Đã ghi nhận' || incidentToSave.type === 'vi_pham') {
+        applyIncidentScoreImpact(incidentToSave);
       }
 
       // Broadcast qua syncChannel cho các tab cùng trình duyệt
       if (syncChannelRef.current) {
         syncChannelRef.current.postMessage({
           type: 'INCIDENTS_UPDATED',
-          payload: [newIncident],
+          payload: [incidentToSave],
         });
       }
 
       // 3. PHÁT THÔNG BÁO CHO CẢ 2 BÊN (NGƯỜI BỊ LẬP VÀ NGƯỜI LẬP):
       // A. Thông báo cho Người Bị Lập (Target Staff)
-      const targetNotif = buildIncidentNotification(newIncident, currentUserRef.current?.id === newIncident.targetId);
+      const targetNotif = buildIncidentNotification(incidentToSave, currentUserRef.current?.id === incidentToSave.targetId);
       handleDispatchNotification(targetNotif);
 
       // B. Thông báo xác nhận cho Người Lập (Reporter Staff)
-      if (newIncident.reporterId) {
-        const reporterNotif = buildReporterConfirmationNotification(newIncident);
+      if (incidentToSave.reporterId) {
+        const reporterNotif = buildReporterConfirmationNotification(incidentToSave);
         handleDispatchNotification(reporterNotif);
       }
 
       return true;
     } catch (err: any) {
       console.error('Lỗi khi ghi nhận phiếu vào trường dữ liệu:', err);
-      alert(`⚠️ Không thể lưu phiếu vào Trường dữ liệu:\n${err?.message || 'Lỗi kết nối mạng hoặc phân quyền Cloud'}.\n\nPhiếu CHƯA được ghi nhận và chưa gửi thông báo.`);
+      alert(`⚠️ Không thể lưu phiếu vào Trường dữ liệu:\n${err?.message || 'Lỗi kết nối mạng hoặc giới hạn dung lượng Cloud'}.\n\nPhiếu CHƯA được ghi nhận và chưa gửi thông báo.`);
       return false;
     }
   };

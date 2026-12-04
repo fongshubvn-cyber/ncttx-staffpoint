@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { IncidentRecord, Staff, Question, AuthUser, IncidentStatus } from '../../types';
+import { CloudImage } from '../CloudImage';
 import { isHRHeadRole, getActiveHRHead, isDeptHeadOrAboveRole, canUserViewIncident, get3RecentPeriods, isSystemAdmin, isPolicyIncident, isWorkViolation, isRecognitionIncident, getIncidentDisplayCode } from '../../utils/calculator';
 import { 
   Trophy, 
@@ -847,7 +848,7 @@ export const Option1IncidentsView: React.FC<Option1IncidentsViewProps> = ({
           onClick={() => setViewImageModal(null)}
         >
           <div className="relative max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
-            <img src={viewImageModal} alt="Minh chứng" className="w-full h-auto max-h-[80vh] object-contain rounded-2xl" />
+            <CloudImage src={viewImageModal} alt="Minh chứng" className="w-full h-auto max-h-[80vh] object-contain rounded-2xl bg-white" />
             <button
               onClick={() => setViewImageModal(null)}
               className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-lg font-bold"
