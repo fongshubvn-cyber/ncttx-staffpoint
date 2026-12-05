@@ -3,6 +3,7 @@ import { Staff, SpeechType } from '../types';
 import { initialShifts, initialSheetStaffList } from '../data/initialShifts';
 
 export const DEFAULT_SHIFT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Mae0rgz6ozO5_PdnJgdsWPRUjw6ddxeHnJp23IcKUUQ/edit';
+export const VERCEL_SHIFT_PROXY_BASE = 'https://ncttx-staffpoint.vercel.app/api/shifts';
 
 export interface ShiftMember {
   id: string; // Mã NV (TTX009, TTX010...)
@@ -81,21 +82,49 @@ export async function fetchAndParseShiftWorkbook(sheetUrl: string = DEFAULT_SHIF
   const exportUrl = getExportUrl(sheetUrl);
   let arrayBuffer: ArrayBuffer | null = null;
 
-  // 1. Try direct fetch
-  try {
-    const response = await fetch(exportUrl, {
-      headers: {
-        'Cache-Control': 'no-cache',
-      },
-    });
-    if (response.ok) {
-      arrayBuffer = await response.arrayBuffer();
+  // 1. Ưu tiên gọi Serverless Proxy nội bộ trên Vercel (/api/shifts) — không bị chặn CORS, luôn lấy dữ liệu mới nhất mọi tab tháng
+  const isOnVercel = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app');
+  const proxyCandidates = [
+    ...(isOnVercel ? [`/api/shifts?url=${encodeURIComponent(sheetUrl)}&_t=${Date.now()}`] : []),
+    `${VERCEL_SHIFT_PROXY_BASE}?url=${encodeURIComponent(sheetUrl)}&_t=${Date.now()}`,
+  ];
+
+  for (const apiUrl of proxyCandidates) {
+    try {
+      const response = await fetch(apiUrl, { cache: 'no-store' });
+      if (response.ok) {
+        const ct = (response.headers.get('content-type') || '').toLowerCase();
+        // Đảm bảo không phải HTML fallback trang chủ
+        if (!ct.includes('text/html')) {
+          const buf = await response.arrayBuffer();
+          if (buf && buf.byteLength > 1000) {
+            arrayBuffer = buf;
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn(`Vercel shift proxy failed (${apiUrl}):`, err);
     }
-  } catch (err) {
-    console.warn('Direct Google Sheet fetch failed (likely browser CORS), trying CORS proxies...', err);
   }
 
-  // 2. Fallback to CORS proxies if direct fetch failed
+  // 2. Dự phòng: gọi trực tiếp Google Sheet
+  if (!arrayBuffer) {
+    try {
+      const response = await fetch(exportUrl, {
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
+      if (response.ok) {
+        arrayBuffer = await response.arrayBuffer();
+      }
+    } catch (err) {
+      console.warn('Direct Google Sheet fetch failed (likely browser CORS), trying CORS proxies...', err);
+    }
+  }
+
+  // 3. Dự phòng cuối cùng: public CORS proxies
   if (!arrayBuffer) {
     const proxies = [
       `https://api.allorigins.win/raw?url=${encodeURIComponent(exportUrl)}`,
@@ -385,11 +414,95 @@ export function isShiftActiveAtTime(shiftName: string, now: Date = new Date()): 
 }
 
 /**
- * Tìm ca làm việc đang hoạt động theo thời gian thực trong danh sách ca của ngày hôm nay
+ * Đọc mốc giờ (tính bằng phút từ 00:00) từ ô Vào/Kết trên Google Sheet
+ * Hỗ trợ chuỗi "08:00", "22:00", hoặc chuỗi Date do xlsx parse: "Sat Dec 30 1899 22:00:00 GMT+0642..."
+ */
+export function parseClockMinutes(raw?: string): number | null {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+
+  // 1. Định dạng trực tiếp HH:MM hoặc HHhMM
+  const direct = s.match(/^(\d{1,2})\s*[:hH]\s*(\d{2})/);
+  if (direct) {
+    const h = parseInt(direct[1], 10);
+    const m = parseInt(direct[2], 10);
+    if (h >= 0 && h <= 24 && m >= 0 && m < 60) return h * 60 + m;
+  }
+
+  // 2. Định dạng chuỗi Date của xlsx ("Sat Dec 30 1899 22:00:00 GMT+0642...")
+  const inDateStr = s.match(/\b(\d{2}):(\d{2}):\d{2}\b/);
+  if (inDateStr) {
+    const h = parseInt(inDateStr[1], 10);
+    const m = parseInt(inDateStr[2], 10);
+    if (h >= 0 && h <= 23 && m >= 0 && m < 60) return h * 60 + m;
+  }
+
+  return null;
+}
+
+/**
+ * Trả về khung giờ hoạt động thực tế của ca (mở rộng theo giờ Vào/Kết OT của thành viên trong ca nếu có)
+ */
+export function getEffectiveShiftRange(shift: ShiftGroup): { startMinutes: number; endMinutes: number; hasOtExtension: boolean; displayRange: string } | null {
+  const base = parseShiftTimeRange(shift.shiftName);
+  let startMin = base ? base.startMinutes : null;
+  let endMin = base ? base.endMinutes : null;
+  let hasOtExtension = false;
+
+  if (Array.isArray(shift.members)) {
+    for (const m of shift.members) {
+      const mIn = parseClockMinutes(m.inTime);
+      const mOut = parseClockMinutes(m.outTime);
+      if (mIn !== null) {
+        if (startMin === null || mIn < startMin) {
+          if (startMin !== null && mIn < startMin) hasOtExtension = true;
+          startMin = mIn;
+        }
+      }
+      if (mOut !== null) {
+        let adjustedOut = mOut;
+        if (startMin !== null && adjustedOut <= startMin) adjustedOut += 24 * 60;
+        if (endMin === null || adjustedOut > endMin) {
+          if (endMin !== null && adjustedOut > endMin) hasOtExtension = true;
+          endMin = adjustedOut;
+        }
+      }
+    }
+  }
+
+  if (startMin === null || endMin === null) return null;
+  const fmt = (mins: number) => {
+    const norm = mins % (24 * 60);
+    return `${Math.floor(norm / 60).toString().padStart(2, '0')}:${(norm % 60).toString().padStart(2, '0')}`;
+  };
+  return {
+    startMinutes: startMin,
+    endMinutes: endMin,
+    hasOtExtension,
+    displayRange: `${fmt(startMin)}-${fmt(endMin)}`,
+  };
+}
+
+/**
+ * Kiểm tra ca làm việc có đang diễn ra tại thời điểm hiện tại (now) hay không (tính cả giờ OT thực tế)
+ */
+export function isShiftGroupActiveAtTime(shift: ShiftGroup, now: Date = new Date()): boolean {
+  const range = getEffectiveShiftRange(shift);
+  if (!range) return isShiftActiveAtTime(shift.shiftName, now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  if (range.endMinutes > 24 * 60) {
+    return nowMinutes >= range.startMinutes || (nowMinutes + 24 * 60) <= range.endMinutes;
+  }
+  return nowMinutes >= range.startMinutes && nowMinutes <= range.endMinutes;
+}
+
+/**
+ * Tìm ca làm việc đang hoạt động theo thời gian thực trong danh sách ca của ngày hôm nay (tính cả giờ OT)
  */
 export function findActiveRealtimeShift(shiftsForToday: ShiftGroup[], now: Date = new Date()): ShiftGroup | null {
   if (!shiftsForToday || shiftsForToday.length === 0) return null;
-  const active = shiftsForToday.find(s => isShiftActiveAtTime(s.shiftName, now));
+  const active = shiftsForToday.find(s => isShiftGroupActiveAtTime(s, now));
   return active || null;
 }
 

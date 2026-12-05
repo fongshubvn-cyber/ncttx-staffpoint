@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.048] - 05/12/2026 16:53
+* **Mô tả:** Them Vercel serverless proxy /api/shifts dong bo Google Sheet 100% khong qua proxy ngoai va nhan dien gio OT
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.047] - 05/12/2026 16:12
 * **Mô tả:** Sua loi khong hien noti: dong bo bu thong bao tu Cloud khi mo app/dang nhap va nang z-index Toast
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.

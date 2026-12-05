@@ -19,7 +19,8 @@ import {
   ShiftMember,
   fetchAndParseShiftWorkbook,
   DEFAULT_SHIFT_SHEET_URL,
-  isShiftActiveAtTime,
+  isShiftGroupActiveAtTime,
+  getEffectiveShiftRange,
   findActiveRealtimeShift,
   formatDateDisplayVN
 } from '../services/shiftService';
@@ -1306,10 +1307,15 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                           <Clock className="w-3 h-3 text-emerald-700" />
                           <span>Ca làm việc theo thời gian thực</span>
                         </label>
-                        {isViewingToday && activeRealtimeShift && currentShift && isShiftActiveAtTime(currentShift.shiftName, liveNow) ? (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">
-                            🟢 Đang trong ca ({currentShift.shiftName})
-                          </span>
+                        {isViewingToday && currentShift && isShiftGroupActiveAtTime(currentShift, liveNow) ? (
+                          (() => {
+                            const eff = getEffectiveShiftRange(currentShift);
+                            return (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">
+                                🟢 Đang trong ca ({eff?.hasOtExtension ? `${currentShift.shiftName} · OT tới ${eff.displayRange.split('-')[1]}` : currentShift.shiftName})
+                              </span>
+                            );
+                          })()
                         ) : (
                           <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">
                             ⚠️ {currentShift ? 'Ngoài khung giờ thực' : 'Chưa có dữ liệu ca làm'}
@@ -1331,10 +1337,12 @@ export const IncidentFormModal: React.FC<IncidentFormModalProps> = ({
                             ⚠️ Chưa có dữ liệu ca làm {isViewingToday ? `(không khớp giờ thực ${liveClockHHMM})` : '(tự thêm nhân sự đánh giá)'}
                           </option>
                           {matchingShifts.map((s, idx) => {
-                            const isLive = isViewingToday && isShiftActiveAtTime(s.shiftName, liveNow);
+                            const isLive = isViewingToday && isShiftGroupActiveAtTime(s, liveNow);
+                            const eff = getEffectiveShiftRange(s);
+                            const otTag = eff?.hasOtExtension ? ` (OT ${eff.displayRange})` : '';
                             return (
                               <option key={`${s.department}_${s.shiftName}_${idx}`} value={`${s.department}_${s.shiftName}`}>
-                                {isLive ? '🟢 [ĐANG TRONG CA] ' : ''}[{s.department}] {s.shiftName} — {s.members.length} nhân sự ({s.location})
+                                {isLive ? '🟢 [ĐANG TRONG CA] ' : ''}[{s.department}] {s.shiftName}{otTag} — {s.members.length} nhân sự ({s.location})
                               </option>
                             );
                           })}

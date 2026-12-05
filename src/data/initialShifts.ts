@@ -1,5 +1,5 @@
 // Pre-bundled shift data synchronized from Google Sheets
-// Generated at: 2026-12-05T09:12:36.691Z
+// Generated at: 2026-12-05T09:53:46.509Z
 
 import { ShiftGroup, SheetStaffRecord } from '../services/shiftService';
 
