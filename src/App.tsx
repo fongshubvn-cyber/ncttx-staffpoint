@@ -61,6 +61,8 @@ import { fetchAndParseShiftWorkbook, convertSheetStaffToStaff } from './services
 import {
   getSavedNotifications,
   persistNotifications,
+  getDismissedNotificationIds,
+  addDismissedNotificationIds,
   buildIncidentNotification,
   buildReporterConfirmationNotification,
   classifyCloudErrorReason,
@@ -125,7 +127,8 @@ export function App() {
 
   const isInitialIncidentsSnapshotRef = React.useRef<boolean>(true);
   const knownIncidentIdsRef = React.useRef<Set<string>>(new Set());
-  const dispatchNotifRef = React.useRef<(notif: AppNotification) => void>(() => { });
+  const dispatchNotifRef = React.useRef<(notif: AppNotification, silent?: boolean) => void>(() => { });
+  const syncMissedNotifsRef = React.useRef<(incList: IncidentRecord[], user: AuthUser | null) => void>(() => { });
 
   // Blacklist các mã nhân sự đã bị xóa để tránh tự động phục hồi khi đồng bộ Google Sheet hay nạp seed
   const [deletedStaffIds, setDeletedStaffIds] = useState<string[]>(() => {
@@ -309,13 +312,16 @@ export function App() {
           // Dọn sạch các thông báo rác (ghost notifications) mà mã phiếu không hề tồn tại trong database Cloud
           const validCloudIds = new Set(cloudData.filter((i: IncidentRecord) => !i.isPurged && !i.isDeleted).map((i: IncidentRecord) => i.id));
           setNotifications(prev => {
-            const cleaned = prev.filter(n => !n.incidentId || validCloudIds.has(n.incidentId));
+            const cleaned = prev.filter(n => n.type === 'system' || !n.incidentId || validCloudIds.has(n.incidentId));
             if (cleaned.length !== prev.length) {
               persistNotifications(cleaned);
               notificationsRef.current = cleaned;
             }
             return cleaned;
           });
+
+          // Đồng bộ bù các thông báo từ phiếu Cloud 14 ngày gần nhất mà người dùng chưa nhận (khi đóng app/đổi máy/xóa cache)
+          syncMissedNotifsRef.current(cloudData, currentUserRef.current);
         } else {
           // Các snapshot tiếp theo: Phát hiện phiếu mới được ghi nhận thành công từ thiết bị khác
           cloudData.forEach((item: IncidentRecord) => {
@@ -323,20 +329,23 @@ export function App() {
               knownIncidentIdsRef.current.add(item.id);
               if (!item.isPurged && !item.isDeleted) {
                 const curUser = currentUserRef.current;
+                const isUpperViewer = Boolean(
+                  curUser && (isSystemAdmin(curUser) || curUser.jobLevel === 'Founder' || curUser.jobLevel === 'Trưởng phòng')
+                );
                 // Báo cho người bị lập
                 if (curUser?.id === item.targetId) {
                   const targetNotif = buildIncidentNotification(item, true);
-                  dispatchNotifRef.current(targetNotif);
+                  dispatchNotifRef.current(targetNotif, false);
                 }
                 // Báo xác nhận cho người lập
                 if (curUser?.id === item.reporterId) {
                   const reporterNotif = buildReporterConfirmationNotification(item);
-                  dispatchNotifRef.current(reporterNotif);
+                  dispatchNotifRef.current(reporterNotif, false);
                 }
-                // Admin nhận thông báo theo dõi
-                if (isSystemAdmin(curUser) && curUser?.id !== item.targetId && curUser?.id !== item.reporterId) {
+                // Admin / Founder / Trưởng phòng nhận thông báo theo dõi toàn hệ thống
+                if (isUpperViewer && curUser?.id !== item.targetId && curUser?.id !== item.reporterId) {
                   const adminNotif = buildIncidentNotification(item, false);
-                  dispatchNotifRef.current(adminNotif);
+                  dispatchNotifRef.current(adminNotif, false);
                 }
               }
             }
@@ -418,28 +427,30 @@ export function App() {
       if (!Array.isArray(alertsData)) return;
       const curUser = currentUserRef.current;
       const nowMs = Date.now();
+      const dismissedIds = getDismissedNotificationIds();
       alertsData.forEach((al: AppNotification) => {
-        if (!al || !al.id) return;
+        if (!al || !al.id || dismissedIds.has(al.id)) return;
+        const isUpperViewer = Boolean(
+          curUser && (isSystemAdmin(curUser) || curUser.jobLevel === 'Founder' || curUser.jobLevel === 'Trưởng phòng')
+        );
+        const isForMe = Boolean(
+          curUser && (isUpperViewer || al.recipientId === curUser.id || al.recipientId === 'ALL')
+        );
         if (isFirstAlertSnap) {
           seenAlertIds.add(al.id);
-          // Nếu là cảnh báo mới trong vòng 10 phút gần đây & chưa có trong danh sách local -> vẫn đưa vào chuông thông báo
+          // Đưa cảnh báo trong vòng 7 ngày gần nhất vào chuông thông báo (không làm phiền bằng popup nếu cũ hơn 5 phút)
           const createdMs = al.createdAt ? new Date(al.createdAt).getTime() : 0;
-          const isRecent = createdMs > 0 && (nowMs - createdMs) < 10 * 60 * 1000;
-          const isForMe = curUser && (
-            isSystemAdmin(curUser) ||
-            al.recipientId === curUser.id ||
-            al.recipientId === 'ALL'
-          );
-          if (isRecent && isForMe) {
-            dispatchNotifRef.current(al);
+          const isWithin7Days = createdMs > 0 && (nowMs - createdMs) < 7 * 24 * 60 * 60 * 1000;
+          const isBrandNew = createdMs > 0 && (nowMs - createdMs) < 5 * 60 * 1000;
+          if (isWithin7Days && isForMe) {
+            dispatchNotifRef.current(al, !isBrandNew);
           }
           return;
         }
         if (!seenAlertIds.has(al.id)) {
           seenAlertIds.add(al.id);
-          const isForMe = !curUser || isSystemAdmin(curUser) || al.recipientId === curUser.id || al.recipientId === 'ALL';
           if (isForMe) {
-            dispatchNotifRef.current(al);
+            dispatchNotifRef.current(al, false);
           }
         }
       });
@@ -795,31 +806,37 @@ export function App() {
     }
   };
 
-  // Notification Dispatcher
-  const handleDispatchNotification = (notif: AppNotification) => {
+  // Notification Dispatcher (hỗ trợ silent=true khi đồng bộ bù lịch sử vào Chuông mà không làm phiền bằng popup hàng loạt)
+  const handleDispatchNotification = (notif: AppNotification, silent: boolean = false) => {
     // 1. Deduplication check against in-memory ref
     const isDuplicate = notificationsRef.current.some(n =>
       n.id === notif.id ||
-      (notif.incidentId && n.incidentId === notif.incidentId && n.recipientId === notif.recipientId)
+      (notif.incidentId && n.incidentId === notif.incidentId && n.recipientId === notif.recipientId && n.type === notif.type)
     );
     if (isDuplicate) return;
 
-    // 2. Add to state & persist
+    // 2. Add to state & persist (sorted newest first)
     setNotifications(prev => {
-      if (prev.some(n => n.id === notif.id || (notif.incidentId && n.incidentId === notif.incidentId && n.recipientId === notif.recipientId))) {
+      if (prev.some(n => n.id === notif.id || (notif.incidentId && n.incidentId === notif.incidentId && n.recipientId === notif.recipientId && n.type === notif.type))) {
         return prev;
       }
-      const updated = [notif, ...prev];
+      const updated = [notif, ...prev]
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        .slice(0, 50);
       persistNotifications(updated);
       notificationsRef.current = updated;
       return updated;
     });
 
+    if (silent) return;
+
     const curUser = currentUserRef.current;
     const isTarget = !curUser || notif.recipientId === curUser.id || notif.recipientId === 'ALL';
-    const isStoreAdmin = isSystemAdmin(curUser);
+    const isUpperViewer = Boolean(
+      curUser && (isSystemAdmin(curUser) || curUser.jobLevel === 'Founder' || curUser.jobLevel === 'Trưởng phòng')
+    );
 
-    if (isTarget || isStoreAdmin) {
+    if (isTarget || isUpperViewer) {
       setToastNotification(notif);
       playNotificationSound();
       if (paramsRef.current?.enableWebNotifications !== false) {
@@ -828,13 +845,58 @@ export function App() {
     }
   };
 
-  // Keep dispatchNotifRef updated
+  // Đồng bộ bù các thông báo từ danh sách phiếu trên Cloud (trong 14 ngày gần nhất)
+  // giúp nhân sự / Admin không bao giờ bị trống Chuông thông báo khi mở app sau lúc lập phiếu hoặc sau khi xóa cache
+  const syncMissedNotificationsFromCloud = (incList: IncidentRecord[], user: AuthUser | null) => {
+    if (!user || !Array.isArray(incList) || incList.length === 0) return;
+    const nowMs = Date.now();
+    const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+    const TWO_MINS_MS = 2 * 60 * 1000;
+    const dismissedIds = getDismissedNotificationIds();
+    const isUpperViewer = isSystemAdmin(user) || user.jobLevel === 'Founder' || user.jobLevel === 'Trưởng phòng';
+
+    const recentActive = incList
+      .filter(inc => {
+        if (!inc || !inc.id || inc.isDeleted || inc.isPurged) return false;
+        const ts = inc.createdAt ? new Date(inc.createdAt).getTime() : 0;
+        if (ts > 0 && (nowMs - ts) > FOURTEEN_DAYS_MS) return false;
+        return true;
+      })
+      .slice(0, 30);
+
+    recentActive.forEach(inc => {
+      const ts = inc.createdAt ? new Date(inc.createdAt).getTime() : 0;
+      const isJustCreated = ts > 0 && (nowMs - ts) < TWO_MINS_MS;
+
+      if (user.id === inc.targetId) {
+        const n = buildIncidentNotification(inc, true);
+        if (!dismissedIds.has(n.id)) handleDispatchNotification(n, !isJustCreated);
+      } else if (user.id === inc.reporterId) {
+        const n = buildReporterConfirmationNotification(inc);
+        if (!dismissedIds.has(n.id)) handleDispatchNotification(n, !isJustCreated);
+      } else if (isUpperViewer) {
+        const n = buildIncidentNotification(inc, false);
+        if (!dismissedIds.has(n.id)) handleDispatchNotification(n, !isJustCreated);
+      }
+    });
+  };
+
+  // Keep refs updated
   dispatchNotifRef.current = handleDispatchNotification;
+  syncMissedNotifsRef.current = syncMissedNotificationsFromCloud;
+
+  // Khi người dùng đăng nhập (hoặc tải xong danh sách incidents) -> đồng bộ ngay thông báo còn thiếu vào Chuông 🔔
+  useEffect(() => {
+    if (currentUser && incidents.length > 0) {
+      syncMissedNotificationsFromCloud(incidents, currentUser);
+    }
+  }, [currentUser?.id, incidents.length]);
 
   const handleMarkNotificationAsRead = (id: string) => {
     setNotifications(prev => {
       const updated = prev.map(n => n.id === id ? { ...n, isRead: true } : n);
       persistNotifications(updated);
+      notificationsRef.current = updated;
       return updated;
     });
   };
@@ -843,13 +905,17 @@ export function App() {
     setNotifications(prev => {
       const updated = prev.map(n => ({ ...n, isRead: true }));
       persistNotifications(updated);
+      notificationsRef.current = updated;
       return updated;
     });
   };
 
   const handleClearAllNotifications = () => {
+    const idsToDismiss = notificationsRef.current.map(n => n.id);
+    addDismissedNotificationIds(idsToDismiss);
     setNotifications([]);
     persistNotifications([]);
+    notificationsRef.current = [];
   };
 
   // Handler: Add new incident record (accessible to any account)

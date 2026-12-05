@@ -2,6 +2,27 @@ import { AppNotification, IncidentRecord, AuthUser } from '../types';
 import { isPolicyIncident, isWorkViolation, isRecognitionIncident, getIncidentDisplayCode } from '../utils/calculator';
 
 const NOTIFICATIONS_STORAGE_KEY = 'ncttx_notifications_v1';
+const DISMISSED_NOTIF_IDS_KEY = 'ncttx_dismissed_notif_ids_v1';
+
+export function getDismissedNotificationIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISSED_NOTIF_IDS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return new Set(arr);
+    }
+  } catch (e) {}
+  return new Set();
+}
+
+export function addDismissedNotificationIds(ids: string[]) {
+  try {
+    const existing = getDismissedNotificationIds();
+    ids.forEach(id => { if (id) existing.add(id); });
+    const list = Array.from(existing).slice(-300);
+    localStorage.setItem(DISMISSED_NOTIF_IDS_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
 
 /**
  * Play a gentle harmonic chime using Web Audio API
@@ -163,14 +184,16 @@ export function buildIncidentNotification(
   }
 
   return {
-    id: `NOTIF-TARGET-${incident.id}-${incident.targetId}`,
-    recipientId: incident.targetId,
+    id: isSelfRecipient
+      ? `NOTIF-TARGET-${incident.id}-${incident.targetId}`
+      : `NOTIF-ADMIN-${incident.id}`,
+    recipientId: isSelfRecipient ? incident.targetId : 'ADMIN',
     title,
     body,
     type,
     incidentId: incident.id,
     impactPoints: isPolicy ? -(incident.policyPenaltyPoints || 10) : incident.impactPoints,
-    createdAt: new Date().toISOString(),
+    createdAt: incident.createdAt || new Date().toISOString(),
     isRead: false,
     senderName: incident.reporterName,
     reporterId: incident.reporterId,
@@ -214,7 +237,7 @@ export function buildReporterConfirmationNotification(
     type,
     incidentId: incident.id,
     impactPoints: isPolicy ? -(incident.policyPenaltyPoints || 10) : incident.impactPoints,
-    createdAt: new Date().toISOString(),
+    createdAt: incident.createdAt || new Date().toISOString(),
     isRead: false,
     senderName: 'Trường dữ liệu',
     reporterId: incident.reporterId,

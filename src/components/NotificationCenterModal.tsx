@@ -85,8 +85,11 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
     }
   };
 
-  const getNotifIcon = (type: AppNotification['type']) => {
-    switch (type) {
+  const getNotifIcon = (notif: AppNotification) => {
+    if (notif.type === 'system' && (notif.title.includes('🚨') || notif.title.toLowerCase().includes('lỗi'))) {
+      return <ShieldAlert className="w-4 h-4 text-rose-600" />;
+    }
+    switch (notif.type) {
       case 'khen_thuong':
         return <Sparkles className="w-4 h-4 text-emerald-600" />;
       case 'noi_quy':
@@ -241,7 +244,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                             ? 'bg-amber-100' 
                             : 'bg-blue-100'
                   }`}>
-                    {getNotifIcon(notif.type)}
+                    {getNotifIcon(notif)}
                   </div>
 
                   <div className="flex-1 min-w-0 space-y-1">

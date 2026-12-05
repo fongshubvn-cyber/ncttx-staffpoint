@@ -40,17 +40,25 @@ export const RealtimeToastNotification: React.FC<RealtimeToastNotificationProps>
     }
   };
 
+  const isErrorAlert = notification.type === 'system' && (notification.title.includes('🚨') || notification.title.toLowerCase().includes('lỗi'));
+
   return (
-    <div className="fixed top-4 right-4 z-50 max-w-sm w-full animate-slide-in-right print:hidden">
+    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+0.75rem)] left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[9999] animate-slide-in-right print:hidden">
       <div 
         onClick={() => {
           if (onClick) onClick(notification);
           onClose();
         }}
-        className="p-4 rounded-3xl bg-white/95 backdrop-blur-xl border border-emerald-200/90 shadow-2xl shadow-emerald-950/15 cursor-pointer hover:scale-[1.02] transition-all flex items-start gap-3.5"
+        className={`p-4 rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl cursor-pointer hover:scale-[1.02] transition-all flex items-start gap-3.5 border ${
+          isErrorAlert
+            ? 'border-rose-400 shadow-rose-950/20'
+            : 'border-emerald-200/90 shadow-emerald-950/15'
+        }`}
       >
         <div className={`p-2.5 rounded-2xl shrink-0 shadow-sm ${
-          notification.type === 'khen_thuong' 
+          isErrorAlert
+            ? 'bg-rose-100'
+            : notification.type === 'khen_thuong' 
             ? 'bg-emerald-100' 
             : notification.type === 'noi_quy'
               ? 'bg-amber-100'
@@ -60,13 +68,15 @@ export const RealtimeToastNotification: React.FC<RealtimeToastNotificationProps>
                   ? 'bg-amber-100' 
                   : 'bg-blue-100'
         }`}>
-          {getIcon()}
+          {isErrorAlert ? <ShieldAlert className="w-5 h-5 text-rose-600" /> : getIcon()}
         </div>
 
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-              Thông Báo Mới
+            <span className={`text-[10px] font-black uppercase tracking-wider ${
+              isErrorAlert ? 'text-rose-700' : 'text-emerald-800'
+            }`}>
+              {isErrorAlert ? 'Cảnh Báo Hệ Thống' : 'Thông Báo Mới'}
             </span>
             <span className="text-[10px] text-slate-400">Vừa xong</span>
           </div>
