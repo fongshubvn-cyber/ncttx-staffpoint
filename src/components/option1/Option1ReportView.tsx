@@ -460,7 +460,7 @@ export const Option1ReportView: React.FC<Option1ReportViewProps> = ({
         {/* Document Header for Print */}
         <div className="border-b border-slate-200 pb-4 text-center">
           <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 uppercase tracking-tight">
-            NHÀ CỦA THỜI THANH XUÂN - STAFFPOINT v3.0
+            NHÀ CỦA THỜI THANH XUÂN
           </h1>
           <p className="text-xs font-bold text-emerald-700 mt-1 uppercase tracking-wider">
             BÁO CÁO ĐÁNH GIÁ NĂNG LỰC NHÂN SỰ P2 (DẠNG MỤC CHUNG ➔ CHI TIẾT MỤC)

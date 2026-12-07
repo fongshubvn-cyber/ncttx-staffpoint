@@ -164,7 +164,7 @@ export async function fetchAndParseShiftWorkbook(sheetUrl: string = DEFAULT_SHIF
   if (nsSheetName && wb.Sheets[nsSheetName]) {
     const ws = wb.Sheets[nsSheetName];
     const rows: any[][] = utils.sheet_to_json(ws, { header: 1, defval: '' });
-    
+
     // Header is usually at row 4 (index 3)
     for (let r = 4; r < rows.length; r++) {
       const row = rows[r];
@@ -327,7 +327,7 @@ export function getCachedShiftData(): ParsedShiftData {
         return parsed;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
   return {
     shifts: initialShifts,
@@ -343,7 +343,7 @@ export function getCachedShiftData(): ParsedShiftData {
 export function convertSheetStaffToStaff(rec: SheetStaffRecord): Staff {
   const isDeaf = ['TTX009', 'TTX010', 'TTX011', 'TTX012', 'TTX013', 'TTX014', 'TV14'].includes(rec.id);
   const isChuyenVien = rec.id === 'TTX031';
-  
+
   return {
     id: rec.id,
     name: rec.name,

@@ -97,24 +97,24 @@ export function triggerBrowserNotification(title: string, body: string, data?: a
         navigator.serviceWorker.ready.then((reg) => {
           reg.showNotification(title, {
             body,
-            icon: '/logo.png',
-            badge: '/logo.png',
+            icon: './icon-192.png?v=2',
+            badge: './favicon.png?v=2',
             vibrate: [200, 100, 200],
             data,
           } as any);
         }).catch(() => {
           new Notification(title, {
             body,
-            icon: '/logo.png',
-            badge: '/logo.png',
+            icon: './icon-192.png?v=2',
+            badge: './favicon.png?v=2',
             data,
           });
         });
       } else {
         new Notification(title, {
           body,
-          icon: '/logo.png',
-          badge: '/logo.png',
+          icon: './icon-192.png?v=2',
+          badge: './favicon.png?v=2',
           data,
         });
       }

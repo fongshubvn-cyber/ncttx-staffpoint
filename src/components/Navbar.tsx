@@ -202,19 +202,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2.5 min-w-0">
             <img 
-              src="/logo.png" 
-              alt="Thời Thanh Xuân Logo" 
-              className="w-10 h-10 object-contain rounded-2xl bg-white p-1 shadow-md shrink-0 border border-emerald-200" 
+              src="./app-icon.png?v=2" 
+              alt="Logo Nhà của Thời Thanh Xuân" 
+              className="w-10 h-10 object-cover rounded-2xl shadow-md shrink-0 border border-amber-200/80" 
             />
             <div className="min-w-0">
               <h1 className="font-black text-base sm:text-lg tracking-tight text-white flex items-center space-x-1.5 font-heading whitespace-nowrap">
-                <span>Ghi nhận phản hồi nhân sự</span>
+                <span>Nhà của Thời Thanh Xuân</span>
                 <span className="text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#52B788] text-[#1B4332] shrink-0 shadow-sm">
-                  v1.048
+                  v1.049
                 </span>
               </h1>
               <p className="text-xs text-emerald-100 font-semibold italic whitespace-nowrap truncate">
-                Phát triển bởi Nhà Của Thời Thanh Xuân
+                Hệ thống ghi nhận phản hồi nhân sự
               </p>
             </div>
           </div>

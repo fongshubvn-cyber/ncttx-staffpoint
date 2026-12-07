@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.049] - 07/12/2026 10:42
+* **Mô tả:** Đổi tên App thành Nhà của Thời Thanh Xuân và cập nhật bộ logo nền giấy trắng vàng
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.048] - 05/12/2026 16:53
 * **Mô tả:** Them Vercel serverless proxy /api/shifts dong bo Google Sheet 100% khong qua proxy ngoai va nhan dien gio OT
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.

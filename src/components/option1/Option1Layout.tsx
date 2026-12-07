@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import logoImg from '../../assets/logo.png';
+import logoImg from '../../assets/app-icon.png';
 import { 
   Staff, 
   IncidentRecord, 
@@ -237,19 +237,22 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_2px_15px_rgba(0,0,0,0.04)] print:hidden transition-all duration-200 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
           
-          {/* Brand Logo & Cloud Status Pill (Clean & No "StaffPoint" App Name) */}
+          {/* Brand Logo & Cloud Status Pill */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('summary')}
-              className="group flex items-center gap-2 p-0.5 rounded-2xl hover:scale-105 transition-transform duration-200 cursor-pointer"
-              title="Nhà Của Thời Thanh Xuân — Về trang tổng quan"
+              className="group flex items-center gap-2 p-0.5 rounded-2xl hover:scale-[1.03] transition-transform duration-200 cursor-pointer"
+              title="Nhà của Thời Thanh Xuân — Về trang tổng quan"
             >
               <img 
                 src={logoImg} 
-                alt="Logo Nhà Của Thời Thanh Xuân" 
-                className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-2xl bg-white p-1 shadow-xs ring-1 ring-emerald-500/25 border border-emerald-100 group-hover:ring-emerald-500/50 transition-all shrink-0" 
+                alt="Logo Nhà của Thời Thanh Xuân" 
+                className="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-2xl shadow-xs ring-1 ring-amber-800/15 border border-amber-200/80 group-hover:ring-emerald-600/50 transition-all shrink-0" 
               />
+              <span className="hidden xl:inline-block text-xs font-extrabold text-[#1B4332] tracking-tight whitespace-nowrap pr-1">
+                Nhà của Thời Thanh Xuân
+              </span>
             </button>
 
             {/* Cloud Status Pill & Quick Refresh (Minimal & Modern) */}
@@ -281,7 +284,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                 title="Bấm để xoá Cache & làm mới phiên bản mới nhất ngay lập tức (không cần gỡ app)"
               >
                 <RefreshCw className={`w-2.5 h-2.5 text-emerald-700 ${isHardRefreshing ? 'animate-spin' : ''}`} />
-                <span>v1.048</span>
+                <span>v1.049</span>
               </button>
             </div>
           </div>
@@ -351,7 +354,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                   type="button"
                   onClick={() => setShowInstallGuideModal(true)}
                   className="px-2 sm:px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 hover:text-emerald-950 border border-slate-200 shadow-2xs transition-all duration-200 active:scale-95 flex items-center gap-1 cursor-pointer text-xs font-extrabold shrink-0"
-                  title="Xem hướng dẫn cài đặt app Staffpoint lên màn hình chính điện thoại (iPhone & Android)"
+                  title="Xem hướng dẫn cài đặt app Nhà của Thời Thanh Xuân lên màn hình chính điện thoại (iPhone & Android)"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span className="hidden sm:inline-block text-[11px]">Cài App</span>
@@ -400,7 +403,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                   type="button"
                   onClick={() => setShowInstallGuideModal(true)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-slate-200 shadow-2xs transition-all active:scale-95 cursor-pointer text-xs font-extrabold whitespace-nowrap"
-                  title="Xem hướng dẫn cài đặt app Staffpoint lên màn hình chính điện thoại (iPhone & Android)"
+                  title="Xem hướng dẫn cài đặt app Nhà của Thời Thanh Xuân lên màn hình chính điện thoại (iPhone & Android)"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span className="text-[11px]">Cài App</span>
@@ -539,7 +542,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                 <div className="text-left">
                   <div className="text-xs font-black flex items-center gap-1.5 text-emerald-900">
                     <span>Làm Mới Cache & Nhận Bản Mới</span>
-                    <span className="px-1.5 py-0.2 rounded-md bg-emerald-200 text-emerald-900 text-[9px] font-mono font-black">v1.048</span>
+                    <span className="px-1.5 py-0.2 rounded-md bg-emerald-200 text-emerald-900 text-[9px] font-mono font-black">v1.049</span>
                   </div>
                   <div className="text-[10px] text-emerald-700 font-medium">Bấm 1 chạm xoá cache & cập nhật tính năng mới</div>
                 </div>

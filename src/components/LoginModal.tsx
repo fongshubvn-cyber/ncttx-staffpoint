@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo-paper.png';
 import { AuthUser, Staff } from '../types';
 import { isSystemAdmin } from '../utils/calculator';
 import { getRememberedUserId, savePersistedAuthUser } from '../utils/authCookie';
@@ -211,14 +211,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         <div className="text-center mb-6">
           <img 
             src={logoImg} 
-            alt="Nhà Của Thời Thanh Xuân Logo" 
-            className="w-32 sm:w-36 h-auto object-contain mx-auto mb-3" 
+            alt="Logo Nhà của Thời Thanh Xuân" 
+            className="w-40 sm:w-44 h-auto object-cover mx-auto mb-3 rounded-2xl shadow-sm border border-amber-200/80" 
           />
           <h2 className="text-lg sm:text-xl font-extrabold text-[#1B4332] tracking-tight">
-            Ghi Nhận Phản Hồi Nhân Sự
+            Nhà của Thời Thanh Xuân
           </h2>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Nhà Của Thời Thanh Xuân
+            Hệ Thống Ghi Nhận Phản Hồi Nhân Sự
           </p>
         </div>
 
@@ -417,7 +417,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             type="button"
             onClick={() => setShowInstallGuide(true)}
             className="w-full p-3 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-emerald-50 hover:from-emerald-100/90 hover:to-teal-100/90 border border-emerald-200/90 text-left transition-all duration-200 active:scale-[0.98] group flex items-center justify-between cursor-pointer shadow-2xs"
-            title="Xem hướng dẫn cài đặt app Staffpoint lên màn hình chính điện thoại (iPhone & Android)"
+            title="Xem hướng dẫn cài đặt app Nhà của Thời Thanh Xuân lên màn hình chính điện thoại (iPhone & Android)"
           >
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#1B4332] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">

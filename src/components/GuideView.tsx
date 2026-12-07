@@ -28,7 +28,7 @@ export const GuideView: React.FC = () => {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider border border-slate-700">
             <FileText className="w-3.5 h-3.5" />
-            <span>TÀI LIỆU QUY TRÌNH THAO TÁC CHUẨN (SOP) • STAFFPOINT v1.041</span>
+            <span>TÀI LIỆU QUY TRÌNH THAO TÁC CHUẨN (SOP) • NHÀ CỦA THỜI THANH XUÂN</span>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black font-heading tracking-tight text-white">
@@ -91,7 +91,7 @@ export const GuideView: React.FC = () => {
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
               <img 
                 src="/guide-images/03_huong_dan_cai_app.png" 
-                alt="Hướng dẫn cài app StaffPoint" 
+                alt="Hướng dẫn cài app Nhà của Thời Thanh Xuân" 
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />
@@ -129,7 +129,7 @@ export const GuideView: React.FC = () => {
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
               <img 
                 src="/guide-images/02_dang_nhap.png" 
-                alt="Giao diện đăng nhập StaffPoint" 
+                alt="Giao diện đăng nhập Nhà của Thời Thanh Xuân" 
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />

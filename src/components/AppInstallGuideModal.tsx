@@ -80,7 +80,7 @@ export const AppInstallGuideModal: React.FC<AppInstallGuideModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black font-heading tracking-tight">
-                  Cài Đặt Staffpoint Lên Màn Hình
+                  Cài Đặt Nhà của Thời Thanh Xuân
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 text-[10px] font-black uppercase tracking-wider">
                   1 Chạm
@@ -210,7 +210,7 @@ export const AppInstallGuideModal: React.FC<AppInstallGuideModalProps> = ({
                       Bấm "Thêm" (Add) ở góc trên bên phải
                     </div>
                     <div className="text-[11px] sm:text-xs text-slate-500">
-                      Tên ứng dụng được đặt sẵn là <strong>Staffpoint</strong> với icon logo mầm cây xanh của Nhà Của Thời Thanh Xuân.
+                      Tên ứng dụng được đặt sẵn là <strong>Nhà của Thời Thanh Xuân</strong> với icon logo nền giấy trắng vàng đặc trưng.
                     </div>
                   </div>
                 </div>
@@ -220,7 +220,7 @@ export const AppInstallGuideModal: React.FC<AppInstallGuideModalProps> = ({
               {/* Success Badge */}
               <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-center gap-2.5 text-xs font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Icon <strong>Staffpoint</strong> sẽ nằm trên màn hình chính của iPhone, mở 1 chạm là vào thẳng app toàn màn hình!</span>
+                <span>Icon <strong>Nhà của Thời Thanh Xuân</strong> sẽ nằm trên màn hình chính của iPhone, mở 1 chạm là vào thẳng app toàn màn hình!</span>
               </div>
 
             </div>

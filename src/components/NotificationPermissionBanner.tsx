@@ -31,10 +31,10 @@ export const NotificationPermissionBanner: React.FC = () => {
         // Send a friendly test chime notification
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.ready.then((reg) => {
-            reg.showNotification('Staffpoint - Nhà Của Thời Thanh Xuân', {
+            reg.showNotification('Nhà của Thời Thanh Xuân', {
               body: '✅ Bạn đã bật nhận thông báo thành công! Mọi đánh giá và phản hồi sẽ gửi đến bạn ngay lập tức.',
-              icon: '/favicon.png',
-              badge: '/favicon.png',
+              icon: './icon-192.png?v=2',
+              badge: './favicon.png?v=2',
             } as any);
           });
         }

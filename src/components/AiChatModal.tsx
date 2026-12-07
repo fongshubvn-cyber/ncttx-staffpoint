@@ -194,7 +194,7 @@ ${staffSummary}`;
     // 3. Tạo phiếu ghi nhận / biên bản vi phạm
     const isCreateTicketQuery = /tạo phiếu|lập biên bản|tạo ghi nhận|tạo phản hồi|tạo vi phạm|cách ghi nhận|cách tạo phiếu/i.test(rawLower);
     if (isCreateTicketQuery && !rawLower.includes('khiếu nại')) {
-      return `Chào ${userName}! 📝 Để tạo mới phiếu trên hệ thống StaffPoint, bạn thực hiện theo các bước sau:\n\n` +
+      return `Chào ${userName}! 📝 Để tạo mới phiếu trên hệ thống Nhà của Thời Thanh Xuân, bạn thực hiện theo các bước sau:\n\n` +
         `1️⃣ Nhấp vào nút **"+ Tạo Phản Hồi"** ở góc trên bên phải thanh Header (hoặc nút + ở góc dưới màn hình).\n` +
         `2️⃣ Chọn nhân sự cần lập phiếu.\n` +
         `3️⃣ Chọn 1 trong 2 hình thức phản hồi:\n` +
