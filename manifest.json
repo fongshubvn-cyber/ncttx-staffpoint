@@ -1,34 +1,34 @@
 {
-  "short_name": "Staffpoint",
-  "name": "Staffpoint - Nhà Của Thời Thanh Xuân",
-  "description": "Hệ thống ghi nhận phản hồi và đánh giá nhân sự Nhà Của Thời Thanh Xuân",
+  "short_name": "Nhà của Thời Thanh Xuân",
+  "name": "Nhà của Thời Thanh Xuân",
+  "description": "Hệ thống ghi nhận phản hồi và đánh giá nhân sự Nhà của Thời Thanh Xuân",
   "icons": [
     {
-      "src": "favicon.png",
+      "src": "favicon.png?v=2",
       "sizes": "64x64 32x32",
       "type": "image/png"
     },
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=2",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=2",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
     },
     {
-      "src": "app-icon.png",
+      "src": "app-icon.png?v=2",
       "type": "image/png",
       "sizes": "1024x1024",
       "purpose": "any"
     }
   ],
   "start_url": "./",
-  "background_color": "#1B4332",
+  "background_color": "#FAF4E4",
   "theme_color": "#1B4332",
   "display": "standalone",
   "orientation": "portrait",
