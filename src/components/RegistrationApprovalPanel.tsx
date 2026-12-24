@@ -43,6 +43,57 @@ export function suggestNextStaffId(staffList: Staff[], deletedStaffIds: string[]
   return `TTX${String(maxNum + 1).padStart(3, '0')}`;
 }
 
+export function getStaffIdInsights(staffList: Staff[], deletedStaffIds: string[] = []) {
+  const activeNums = new Set<number>();
+  const deletedNums = new Set<number>();
+  let maxNum = 0;
+
+  staffList.forEach((s) => {
+    const m = String(s.id || '').trim().toUpperCase().match(/^TTX(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (!isNaN(n)) {
+        activeNums.add(n);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+  });
+
+  deletedStaffIds.forEach((raw) => {
+    const m = String(raw || '').trim().toUpperCase().match(/^TTX(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (!isNaN(n)) {
+        deletedNums.add(n);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+  });
+
+  const sortedActive = Array.from(activeNums).sort((a, b) => a - b);
+  const recentIds = sortedActive.slice(-3).map((n) => `TTX${String(n).padStart(3, '0')}`);
+  const maxActiveNum = sortedActive.length > 0 ? sortedActive[sortedActive.length - 1] : 0;
+  const maxActiveId = maxActiveNum > 0 ? `TTX${String(maxActiveNum).padStart(3, '0')}` : 'Chưa có';
+  const nextId = `TTX${String(maxNum + 1).padStart(3, '0')}`;
+
+  const gapIds: Array<{ id: string; wasDeleted: boolean }> = [];
+  for (let i = 1; i <= maxActiveNum; i++) {
+    if (!activeNums.has(i)) {
+      gapIds.push({
+        id: `TTX${String(i).padStart(3, '0')}`,
+        wasDeleted: deletedNums.has(i),
+      });
+    }
+  }
+
+  return {
+    nextId,
+    maxActiveId,
+    recentIds,
+    gapIds: gapIds.slice(0, 6),
+  };
+}
+
 export interface ApproveRegistrationPayload {
   staffId: string;
   name: string;
@@ -176,17 +227,57 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
     return Array.from(new Set([...DEFAULT_LOCATION_OPTIONS]));
   }, []);
 
-  const isDuplicateStaffId = useMemo(() => {
-    if (!approvingReg) return false;
-    const clean = assignedId.trim().toUpperCase();
-    if (!clean) return false;
-    if (clean === 'ADMIN') return true;
-    return staffList.some((s) => s.id.trim().toUpperCase() === clean);
-  }, [approvingReg, assignedId, staffList]);
+  const staffIdInsights = useMemo(
+    () => getStaffIdInsights(staffList, deletedStaffIds),
+    [staffList, deletedStaffIds]
+  );
+
+  const normalizedAssignedId = assignedId.trim().toUpperCase();
+
+  const assignedIdStatus = useMemo(() => {
+    if (!normalizedAssignedId) {
+      return { kind: 'empty' as const, message: 'Bắt buộc gán mã số nhân viên trước khi duyệt.' };
+    }
+    if (!/^[A-Z0-9_-]{3,20}$/.test(normalizedAssignedId)) {
+      return {
+        kind: 'invalid' as const,
+        message: 'Mã NV chỉ gồm chữ in hoa, số, gạch ngang/gạch dưới (3–20 ký tự, không dấu cách).',
+      };
+    }
+    if (normalizedAssignedId === 'ADMIN') {
+      return { kind: 'duplicate' as const, message: 'Không thể dùng mã hệ thống "ADMIN".' };
+    }
+    const existingStaff = staffList.find(
+      (s) => s.id.trim().toUpperCase() === normalizedAssignedId
+    );
+    if (existingStaff) {
+      return {
+        kind: 'duplicate' as const,
+        message: `Mã "${normalizedAssignedId}" đang thuộc về ${existingStaff.name}!`,
+      };
+    }
+    const wasDeleted = deletedStaffIds.some(
+      (id) => String(id || '').trim().toUpperCase() === normalizedAssignedId
+    );
+    if (wasDeleted) {
+      return {
+        kind: 'deleted_reuse' as const,
+        message: `Lưu ý: Mã "${normalizedAssignedId}" từng bị xóa trước đó. Xác nhận duyệt sẽ kích hoạt lại mã này.`,
+      };
+    }
+    return {
+      kind: 'ok' as const,
+      message: `Mã "${normalizedAssignedId}" hợp lệ và chưa được sử dụng.`,
+    };
+  }, [normalizedAssignedId, staffList, deletedStaffIds]);
+
+  const canSubmitApproveId =
+    assignedIdStatus.kind === 'ok' || assignedIdStatus.kind === 'deleted_reuse';
 
   const openApproveModal = (reg: StaffRegistration) => {
     setApprovingReg(reg);
-    setAssignedId(suggestNextStaffId(staffList, deletedStaffIds));
+    // Để trống bắt buộc Admin / Co-Admin chủ động nhập hoặc bấm gợi ý mã số nhân viên
+    setAssignedId('');
     setApproveName(reg.name);
     setApproveDept(reg.department || DEFAULT_DEPARTMENT_OPTIONS[0]);
     const initialLine = reg.line || lines[0]?.name || 'Chưa xếp ngạch';
@@ -207,15 +298,12 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
     if (!approvingReg) return;
     setApproveError('');
 
-    const cleanId = assignedId.trim().toUpperCase();
-    if (!cleanId) {
-      setApproveError('Vui lòng nhập mã nhân viên để cấp!');
+    if (!canSubmitApproveId) {
+      setApproveError(assignedIdStatus.message);
       return;
     }
-    if (cleanId === 'ADMIN' || staffList.some((s) => s.id.trim().toUpperCase() === cleanId)) {
-      setApproveError(`Mã nhân viên "${cleanId}" đã tồn tại trên hệ thống. Vui lòng chọn mã khác!`);
-      return;
-    }
+
+    const cleanId = normalizedAssignedId;
 
     setIsProcessing(true);
     try {
@@ -284,7 +372,7 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
     const msg = [
       `🎉 Chào ${approvedSuccess.name}, tài khoản StaffPoint Nhà của Thời Thanh Xuân của bạn đã được duyệt!`,
       `• Link đăng nhập: ${appUrl}`,
-      `• Mã nhân viên: ${approvedSuccess.staffId}`,
+      `• ID đăng nhập (Mã nhân viên): ${approvedSuccess.staffId}`,
       approvedSuccess.usedDefaultPassword
         ? '• Mật khẩu mặc định: 123456 (vui lòng đổi mật khẩu ở lần đăng nhập đầu tiên)'
         : '• Mật khẩu: dùng mật khẩu bạn đã tự đặt khi đăng ký',
@@ -500,8 +588,8 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
                         {reg.requestCode}
                       </span>
                       {reg.assignedStaffId && (
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-mono text-[10px] font-black">
-                          → {reg.assignedStaffId}
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-mono text-[10px] font-black border border-emerald-200">
+                          Mã NV: {reg.assignedStaffId}
                         </span>
                       )}
                       {reg.speechCapability === 'Người điếc/ khiếm thính' && (
@@ -685,41 +773,120 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
             )}
 
             <form onSubmit={handleConfirmApprove} className="space-y-3 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">
-                    Mã nhân viên cấp mới <span className="text-rose-500">*</span>
+              {/* Highlighted Mandatory Employee ID Assignment Box */}
+              <div className={`p-3.5 rounded-2xl border space-y-2.5 ${
+                assignedIdStatus.kind === 'ok'
+                  ? 'bg-emerald-50/70 border-emerald-300'
+                  : assignedIdStatus.kind === 'deleted_reuse'
+                  ? 'bg-amber-50/80 border-amber-300'
+                  : assignedIdStatus.kind === 'duplicate' || assignedIdStatus.kind === 'invalid'
+                  ? 'bg-rose-50/70 border-rose-300'
+                  : 'bg-amber-50/60 border-amber-300'
+              }`}>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-slate-900 font-black text-xs flex items-center gap-1.5">
+                    <span className="w-5 h-5 rounded-full bg-[#1B4332] text-white text-[10px] flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <span>
+                      Gán Mã Số Nhân Viên (ID Đăng Nhập) <span className="text-rose-500">*</span>
+                    </span>
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={assignedId}
-                    onChange={(e) => setAssignedId(e.target.value.toUpperCase())}
-                    className={`w-full px-3 py-2 bg-slate-50 border rounded-xl font-mono font-black uppercase focus:outline-none focus:ring-2 ${
-                      isDuplicateStaffId
-                        ? 'border-rose-400 text-rose-700 focus:ring-rose-300'
-                        : 'border-slate-200 text-[#1B4332] focus:ring-emerald-500'
-                    }`}
-                  />
-                  {isDuplicateStaffId && (
-                    <p className="text-[10px] text-rose-600 font-bold mt-1">
-                      Mã này đã tồn tại trên hệ thống!
-                    </p>
-                  )}
+                  <span className="text-[10px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                    Cao nhất: <strong className="font-mono text-[#1B4332]">{staffIdInsights.maxActiveId}</strong>
+                  </span>
                 </div>
 
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">
-                    Họ và tên <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={approveName}
-                    onChange={(e) => setApproveName(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  placeholder={`Nhập mã NV (vd: ${staffIdInsights.nextId})`}
+                  value={assignedId}
+                  onChange={(e) => setAssignedId(e.target.value.toUpperCase().replace(/\s+/g, ''))}
+                  className={`w-full px-3.5 py-2.5 bg-white border-2 rounded-xl font-mono font-black text-sm uppercase tracking-wider focus:outline-none ${
+                    assignedIdStatus.kind === 'ok'
+                      ? 'border-emerald-500 text-[#1B4332]'
+                      : assignedIdStatus.kind === 'deleted_reuse'
+                      ? 'border-amber-500 text-amber-900'
+                      : assignedIdStatus.kind === 'duplicate' || assignedIdStatus.kind === 'invalid'
+                      ? 'border-rose-500 text-rose-700'
+                      : 'border-amber-400 text-slate-900'
+                  }`}
+                />
+
+                <p className="text-[10px] text-slate-600 leading-snug">
+                  Mã số này đồng thời là <strong>ID đăng nhập</strong> của nhân sự vào hệ thống StaffPoint.
+                </p>
+
+                {/* Quick Pick Buttons */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setAssignedId(staffIdInsights.nextId)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-black border cursor-pointer transition-all ${
+                      normalizedAssignedId === staffIdInsights.nextId
+                        ? 'bg-[#1B4332] text-white border-[#1B4332]'
+                        : 'bg-white text-[#1B4332] border-emerald-300 hover:bg-emerald-50'
+                    }`}
+                  >
+                    + Gợi ý kế tiếp: {staffIdInsights.nextId}
+                  </button>
+                  {staffIdInsights.gapIds.map((gap) => (
+                    <button
+                      key={gap.id}
+                      type="button"
+                      onClick={() => setAssignedId(gap.id)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border cursor-pointer transition-all ${
+                        normalizedAssignedId === gap.id
+                          ? 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-white text-slate-600 border-slate-300 hover:border-amber-400 hover:text-amber-900'
+                      }`}
+                      title={gap.wasDeleted ? 'Mã từng bị xóa trước đó' : 'Mã còn trống trong dãy'}
+                    >
+                      Trống: {gap.id}{gap.wasDeleted ? ' (cũ)' : ''}
+                    </button>
+                  ))}
                 </div>
+
+                {/* Live Validation Status */}
+                <div className={`text-[11px] font-bold flex items-center gap-1.5 ${
+                  assignedIdStatus.kind === 'ok'
+                    ? 'text-emerald-800'
+                    : assignedIdStatus.kind === 'deleted_reuse'
+                    ? 'text-amber-900'
+                    : assignedIdStatus.kind === 'duplicate' || assignedIdStatus.kind === 'invalid'
+                    ? 'text-rose-700'
+                    : 'text-amber-900'
+                }`}>
+                  {assignedIdStatus.kind === 'ok' ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  ) : assignedIdStatus.kind === 'duplicate' || assignedIdStatus.kind === 'invalid' ? (
+                    <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  )}
+                  <span>{assignedIdStatus.message}</span>
+                </div>
+
+                {staffIdInsights.recentIds.length > 0 && (
+                  <div className="text-[10px] text-slate-500">
+                    Các mã gần nhất đang dùng: <span className="font-mono font-bold">{staffIdInsights.recentIds.join(', ')}</span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">
+                  Họ và tên <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={approveName}
+                  onChange={(e) => setApproveName(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -896,11 +1063,17 @@ export const RegistrationApprovalPanel: React.FC<RegistrationApprovalPanelProps>
                 </button>
                 <button
                   type="submit"
-                  disabled={isProcessing || isDuplicateStaffId}
+                  disabled={isProcessing || !canSubmitApproveId}
                   className="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-md flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>{isProcessing ? 'Đang duyệt...' : 'Xác Nhận Duyệt'}</span>
+                  <span>
+                    {isProcessing
+                      ? 'Đang duyệt...'
+                      : canSubmitApproveId
+                      ? `Duyệt & Gán Mã ${normalizedAssignedId}`
+                      : 'Nhập Mã NV Để Duyệt'}
+                  </span>
                 </button>
               </div>
             </form>

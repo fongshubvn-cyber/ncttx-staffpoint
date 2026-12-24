@@ -386,8 +386,8 @@ export const StaffRegistrationPortal: React.FC<StaffRegistrationPortalProps> = (
                 </div>
 
                 <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-[11px] text-amber-900 text-left leading-relaxed">
-                  💡 Hãy lưu lại <strong>mã hồ sơ</strong> hoặc dùng <strong>số điện thoại</strong> ở mục{' '}
-                  <em>Tra Cứu Hồ Sơ</em> để biết ngay khi tài khoản được duyệt và nhận mã nhân sự chính thức (VD: <code>TTX032</code>).
+                  💡 Hãy lưu lại <strong>mã hồ sơ</strong> (chỉ dùng để tra cứu) hoặc dùng <strong>số điện thoại</strong> ở mục{' '}
+                  <em>Tra Cứu Hồ Sơ</em>. Sau khi duyệt, Admin sẽ cấp <strong>Mã nhân viên (chính là ID đăng nhập</strong>, VD: <code>TTX032</code>).
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2 pt-2">
@@ -774,7 +774,7 @@ export const StaffRegistrationPortal: React.FC<StaffRegistrationPortalProps> = (
                           </div>
                           {reg.assignedStaffId && (
                             <div className="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-emerald-200">
-                              <span className="text-slate-600 font-semibold">Mã nhân viên của bạn:</span>
+                              <span className="text-slate-600 font-semibold">Mã NV (ID đăng nhập):</span>
                               <span className="font-mono font-black text-[#1B4332] text-sm">{reg.assignedStaffId}</span>
                             </div>
                           )}

@@ -1,5 +1,5 @@
 // Pre-bundled shift data synchronized from Google Sheets
-// Generated at: 2026-12-24T06:02:26.645Z
+// Generated at: 2026-12-24T13:42:11.367Z
 
 import { ShiftGroup, SheetStaffRecord } from '../services/shiftService';
 
@@ -7682,12 +7682,21 @@ export const initialShifts: ShiftGroup[] = [
         "outTime": "",
         "ot": "",
         "isSelected": true
-      },
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
       {
         "id": "TV1202",
         "name": "Nguyễn Hoàng Thanh Hương",
-        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
-        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -7832,6 +7841,14 @@ export const initialShifts: ShiftGroup[] = [
         "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
       }
     ]
   },
@@ -7908,6 +7925,14 @@ export const initialShifts: ShiftGroup[] = [
         "outTime": "",
         "ot": "",
         "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
       }
     ]
   },
@@ -7972,6 +7997,23 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV1201",
         "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
         "inTime": "",
         "outTime": "",
         "ot": "",

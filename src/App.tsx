@@ -1472,25 +1472,36 @@ export function App() {
     }
 
     const cleanId = payload.staffId.trim().toUpperCase();
-    if (cleanId === 'ADMIN' || staffList.some(s => s.id.trim().toUpperCase() === cleanId)) {
-      return { ok: false, reason: `Mã nhân viên "${cleanId}" đã tồn tại trên hệ thống!` };
+    if (!cleanId || !/^[A-Z0-9_-]{3,20}$/.test(cleanId)) {
+      return { ok: false, reason: 'Mã nhân viên phải gồm 3–20 ký tự chữ in hoa, số, dấu gạch ngang hoặc gạch dưới!' };
+    }
+    if (cleanId === 'ADMIN') {
+      return { ok: false, reason: 'Không thể dùng mã hệ thống "ADMIN"!' };
+    }
+    const existingStaff = staffList.find(s => s.id.trim().toUpperCase() === cleanId);
+    if (existingStaff) {
+      return { ok: false, reason: `Mã nhân viên "${cleanId}" đã thuộc về ${existingStaff.name}!` };
     }
 
     const nowIso = new Date().toISOString();
-    const res = await processRegistrationAtomic(registration.id, (cur) => ({
-      ...cur,
-      status: 'approved',
-      assignedStaffId: cleanId,
-      department: payload.department,
-      line: payload.line,
-      role: payload.role,
-      location: payload.location,
-      speechCapability: payload.speechCapability,
-      reviewedBy: currentUser?.id || 'ADMIN',
-      reviewedByName: currentUser?.name || 'Admin',
-      reviewedAt: nowIso,
-      reviewNote: payload.reviewNote,
-    }));
+    const res = await processRegistrationAtomic(
+      registration.id,
+      (cur) => ({
+        ...cur,
+        status: 'approved',
+        assignedStaffId: cleanId,
+        department: payload.department,
+        line: payload.line,
+        role: payload.role,
+        location: payload.location,
+        speechCapability: payload.speechCapability,
+        reviewedBy: currentUser?.id || 'ADMIN',
+        reviewedByName: currentUser?.name || 'Admin',
+        reviewedAt: nowIso,
+        reviewNote: payload.reviewNote,
+      }),
+      { assignStaffId: cleanId }
+    );
 
     if (!res.ok) {
       return { ok: false, reason: res.reason };

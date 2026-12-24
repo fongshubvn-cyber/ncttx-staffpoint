@@ -497,7 +497,8 @@ export const submitRegistrationAtomic = async (
  */
 export const processRegistrationAtomic = async (
   registrationId: string,
-  updater: (current: any) => any
+  updater: (current: any) => any,
+  options?: { assignStaffId?: string }
 ): Promise<{ ok: boolean; reason?: string; record?: any; previous?: any; list?: any[] }> => {
   if (!isFirebaseConfigured()) {
     return { ok: false, reason: 'Chưa cấu hình kết nối Firebase Cloud.' };
@@ -531,6 +532,24 @@ export const processRegistrationAtomic = async (
         const byName = currentRecord.reviewedByName ? ` bởi ${currentRecord.reviewedByName}` : '';
         result = { ok: false, reason: `Hồ sơ này ${statusText}${byName} trước đó.` };
         return;
+      }
+
+      const cleanAssignId = options?.assignStaffId?.trim().toUpperCase();
+      if (cleanAssignId) {
+        const conflictReg = currentList.find(
+          (item) =>
+            item &&
+            item.id !== registrationId &&
+            item.status === 'approved' &&
+            String(item.assignedStaffId || '').trim().toUpperCase() === cleanAssignId
+        );
+        if (conflictReg) {
+          result = {
+            ok: false,
+            reason: `Mã nhân viên "${cleanAssignId}" vừa được gán cho hồ sơ ${conflictReg.requestCode || ''} (${conflictReg.name || ''}). Vui lòng chọn mã khác!`,
+          };
+          return;
+        }
       }
 
       const updatedRaw = updater(currentRecord);
