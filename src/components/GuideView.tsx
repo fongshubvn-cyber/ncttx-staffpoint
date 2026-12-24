@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { 
-  BookOpen, 
-  Award, 
-  HeartHandshake, 
-  Lock, 
-  ShieldAlert, 
-  Smartphone, 
-  Key, 
-  Users, 
-  Plus, 
-  Clock, 
-  Bell, 
-  Sparkles, 
+import {
+  BookOpen,
+  Award,
+  HeartHandshake,
+  Lock,
+  ShieldAlert,
+  Smartphone,
+  Key,
+  Users,
+  Plus,
+  Clock,
+  Bell,
+  Sparkles,
   HelpCircle,
   CheckCircle2,
   FileText
@@ -22,7 +22,7 @@ export const GuideView: React.FC = () => {
 
   return (
     <div className="space-y-5 pb-24 max-w-4xl mx-auto">
-      
+
       {/* Header Banner - Formal SOP Style */}
       <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800">
         <div className="space-y-2">
@@ -45,11 +45,10 @@ export const GuideView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('app_manual')}
-            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer shadow-xs ${
-              activeTab === 'app_manual'
+            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer shadow-xs ${activeTab === 'app_manual'
                 ? 'bg-emerald-600 text-white shadow-md scale-102'
                 : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+              }`}
           >
             <Smartphone className="w-4 h-4" />
             <span>Hướng Dẫn Thao Tác Ứng Dụng (Có Hình Ảnh)</span>
@@ -58,11 +57,10 @@ export const GuideView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('core_values')}
-            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer shadow-xs ${
-              activeTab === 'core_values'
+            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer shadow-xs ${activeTab === 'core_values'
                 ? 'bg-emerald-600 text-white shadow-md scale-102'
                 : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`}
+              }`}
           >
             <BookOpen className="w-4 h-4" />
             <span>Quy Định Điểm Số & Khung Chế Tài</span>
@@ -89,9 +87,9 @@ export const GuideView: React.FC = () => {
             </div>
 
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-              <img 
-                src="/guide-images/03_huong_dan_cai_app.png" 
-                alt="Hướng dẫn cài app Nhà của Thời Thanh Xuân" 
+              <img
+                src="/guide-images/03_huong_dan_cai_app.png"
+                alt="Hướng dẫn cài app Nhà của Thời Thanh Xuân"
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />
@@ -127,9 +125,9 @@ export const GuideView: React.FC = () => {
             </div>
 
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-              <img 
-                src="/guide-images/02_dang_nhap.png" 
-                alt="Giao diện đăng nhập Nhà của Thời Thanh Xuân" 
+              <img
+                src="/guide-images/02_dang_nhap.png"
+                alt="Giao diện đăng nhập Nhà của Thời Thanh Xuân"
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />
@@ -156,9 +154,9 @@ export const GuideView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/01_trang_chu.png" 
-                  alt="Trang chủ tổng quan điểm số" 
+                <img
+                  src="/guide-images/01_trang_chu.png"
+                  alt="Trang chủ tổng quan điểm số"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -168,9 +166,9 @@ export const GuideView: React.FC = () => {
               </div>
 
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/05_chi_tiet_ho_so.png" 
-                  alt="Chi tiết hồ sơ nhân sự" 
+                <img
+                  src="/guide-images/05_chi_tiet_ho_so.png"
+                  alt="Chi tiết hồ sơ nhân sự"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -204,9 +202,9 @@ export const GuideView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/06_menu_chon_phan_hoi.png" 
-                  alt="Menu 3 lựa chọn cốt lõi" 
+                <img
+                  src="/guide-images/06_menu_chon_phan_hoi.png"
+                  alt="Menu 3 lựa chọn cốt lõi"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -216,9 +214,9 @@ export const GuideView: React.FC = () => {
               </div>
 
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/07_form_cham_ca_nhan.png" 
-                  alt="Form lập phiếu cho cá nhân" 
+                <img
+                  src="/guide-images/07_form_cham_ca_nhan.png"
+                  alt="Form lập phiếu cho cá nhân"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -248,9 +246,9 @@ export const GuideView: React.FC = () => {
             </div>
 
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-              <img 
-                src="/guide-images/08_form_cham_theo_ca.png" 
-                alt="Chấm điểm đồng loạt theo ca làm việc" 
+              <img
+                src="/guide-images/08_form_cham_theo_ca.png"
+                alt="Chấm điểm đồng loạt theo ca làm việc"
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />
@@ -277,9 +275,9 @@ export const GuideView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/10_trung_tam_thong_bao.png" 
-                  alt="Trung tâm thông báo" 
+                <img
+                  src="/guide-images/10_trung_tam_thong_bao.png"
+                  alt="Trung tâm thông báo"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -289,9 +287,9 @@ export const GuideView: React.FC = () => {
               </div>
 
               <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-                <img 
-                  src="/guide-images/09_so_phan_hoi.png" 
-                  alt="Sổ phản hồi" 
+                <img
+                  src="/guide-images/09_so_phan_hoi.png"
+                  alt="Sổ phản hồi"
                   className="w-full h-auto object-contain mx-auto"
                   loading="lazy"
                 />
@@ -319,9 +317,9 @@ export const GuideView: React.FC = () => {
             </div>
 
             <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
-              <img 
-                src="/guide-images/11_tro_ly_ai_ncttx.png" 
-                alt="Trợ lý AI NCTTX" 
+              <img
+                src="/guide-images/11_tro_ly_ai_ncttx.png"
+                alt="Trợ lý AI NCTTX"
                 className="w-full max-h-96 object-contain mx-auto"
                 loading="lazy"
               />
@@ -341,7 +339,7 @@ export const GuideView: React.FC = () => {
       {/* ========================================================================= */}
       {activeTab === 'core_values' && (
         <div className="space-y-4 animate-in fade-in duration-200">
-          
+
           <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
             <div className="flex items-center space-x-2 text-slate-900">
               <HeartHandshake className="w-5 h-5 text-emerald-700" />

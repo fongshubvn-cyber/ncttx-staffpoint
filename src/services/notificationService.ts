@@ -11,7 +11,7 @@ export function getDismissedNotificationIds(): Set<string> {
       const arr = JSON.parse(raw);
       if (Array.isArray(arr)) return new Set(arr);
     }
-  } catch (e) {}
+  } catch (e) { }
   return new Set();
 }
 
@@ -21,7 +21,7 @@ export function addDismissedNotificationIds(ids: string[]) {
     ids.forEach(id => { if (id) existing.add(id); });
     const list = Array.from(existing).slice(-300);
     localStorage.setItem(DISMISSED_NOTIF_IDS_KEY, JSON.stringify(list));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 /**
@@ -32,7 +32,7 @@ export function playNotificationSound() {
     const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContext) return;
     const ctx = new AudioContext();
-    
+
     // Note 1 (E5 - 659.25Hz)
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
@@ -134,7 +134,7 @@ export function getSavedNotifications(): AppNotification[] {
       const list = JSON.parse(raw);
       if (Array.isArray(list)) return list;
     }
-  } catch (e) {}
+  } catch (e) { }
   return [];
 }
 
@@ -144,7 +144,7 @@ export function getSavedNotifications(): AppNotification[] {
 export function persistNotifications(list: AppNotification[]) {
   try {
     localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 /**
@@ -158,14 +158,14 @@ export function buildIncidentNotification(
   const isWorkVio = isWorkViolation(incident);
   const code = getIncidentDisplayCode(incident);
   const codeBadge = code ? `[${code}] ` : '';
-  
+
   let type: AppNotification['type'] = isPolicy ? 'noi_quy' : (isWorkVio ? 'vi_pham' : 'khen_thuong');
   let title = '';
   let body = '';
 
   if (isPolicy) {
     const penalty = incident.policyPenaltyPoints || 10;
-    title = isSelfRecipient 
+    title = isSelfRecipient
       ? `📖 Bạn bị trừ -${penalty}đ quỹ nội quy`
       : `📖 Vi phạm nội quy (-${penalty}đ): ${incident.targetName}`;
     body = `${codeBadge}[${incident.reporterName}] đã lập biên bản vi phạm quy định: "${incident.title}". Mức trừ: -${penalty}đ quỹ chấp hành nội quy.`;

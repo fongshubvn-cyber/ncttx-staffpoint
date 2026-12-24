@@ -1,5 +1,5 @@
 // Pre-bundled shift data synchronized from Google Sheets
-// Generated at: 2026-12-07T03:42:25.198Z
+// Generated at: 2026-12-24T06:02:26.645Z
 
 import { ShiftGroup, SheetStaffRecord } from '../services/shiftService';
 
@@ -6707,8 +6707,8 @@ export const initialShifts: ShiftGroup[] = [
         "id": "TV16",
         "name": "Mai Quân",
         "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
-        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
-        "ot": "",
+        "outTime": "Sat Dec 30 1899 23:10:00 GMT+0642 (Indochina Time)",
+        "ot": "0.17",
         "isSelected": true
       }
     ]
@@ -6731,6 +6731,40 @@ export const initialShifts: ShiftGroup[] = [
     ]
   },
   {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:30:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "7.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "dayOfWeek": "Thứ Ba",
     "location": "Cửa hàng số 9 Triệu Việt Vương",
@@ -6740,8 +6774,41 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -6757,8 +6824,50 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -6774,9 +6883,9 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
-        "ot": "",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "1",
         "isSelected": true
       }
     ]
@@ -6789,11 +6898,69 @@ export const initialShifts: ShiftGroup[] = [
     "shiftName": "07:30-15:30",
     "members": [
       {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6.5",
+        "isSelected": true
+      },
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:50:00 GMT+0642 (Indochina Time)",
+        "ot": "7.33",
         "isSelected": true
       }
     ]
@@ -6808,9 +6975,25 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
         "isSelected": true
       }
     ]
@@ -6823,11 +7006,136 @@ export const initialShifts: ShiftGroup[] = [
     "shiftName": "07:30-15:30",
     "members": [
       {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6.5",
+        "isSelected": true
+      },
+      {
         "id": "TV16",
         "name": "Mai Quân",
-        "inTime": "",
-        "outTime": "",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:30:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "1",
         "isSelected": true
       }
     ]
@@ -6842,8 +7150,2289 @@ export const initialShifts: ShiftGroup[] = [
       {
         "id": "TV16",
         "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6",
+        "isSelected": true
+      },
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:30:00 GMT+0642 (Indochina Time)",
+        "ot": "7",
+        "isSelected": true
+      },
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:30:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6.5",
+        "isSelected": true
+      },
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV16",
+        "name": "Mai Quân",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
         "inTime": "",
         "outTime": "",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "7",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "7",
+        "isSelected": true
+      },
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1202",
+        "name": "Nguyễn Hoàng Thanh Hương",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX035",
+        "name": "Phạm Thị Thuỳ Giang",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "15:00-23:00",
+    "members": [
+      {
+        "id": "TTX031",
+        "name": "Châu Thị Kiều",
+        "inTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 23:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Thương mại & Dịch vụ",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV1201",
+        "name": "Lê Vũ Ngọc Duy",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX013",
+        "name": "Hoàng Văn An",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Bếp Bánh",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX012",
+        "name": "Huỳnh Ngọc Sơn",
+        "inTime": "",
+        "outTime": "",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:00:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "6.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-09",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      },
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-14",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "dayOfWeek": "Thứ Sáu",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 18:30:00 GMT+0642 (Indochina Time)",
+        "ot": "3",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TTX009",
+        "name": "Lê Tuấn Huy",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:30:00 GMT+0642 (Indochina Time)",
+        "ot": "0.5",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TTX011",
+        "name": "Nguyễn Thị Ngọc Anh",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "dayOfWeek": "Thứ Hai",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "06:30-14:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 06:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 14:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "dayOfWeek": "Thứ Ba",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "dayOfWeek": "Thứ Tư",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "dayOfWeek": "Thứ Năm",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "07:30-15:30",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 07:30:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 15:30:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "dayOfWeek": "Thứ Bảy",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "14:00-22:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 14:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 22:00:00 GMT+0642 (Indochina Time)",
+        "ot": "",
+        "isSelected": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "dayOfWeek": "Chủ nhật",
+    "location": "Cửa hàng số 9 Triệu Việt Vương",
+    "department": "Pha chế",
+    "shiftName": "08:30-17:00",
+    "members": [
+      {
+        "id": "TV14",
+        "name": "Nguyễn Thị Ngần",
+        "inTime": "Sat Dec 30 1899 08:00:00 GMT+0642 (Indochina Time)",
+        "outTime": "Sat Dec 30 1899 16:00:00 GMT+0642 (Indochina Time)",
         "ot": "",
         "isSelected": true
       }
@@ -13564,6 +16153,24 @@ export const initialSheetStaffList: SheetStaffRecord[] = [
     "status": "Thử việc",
     "isWorking": true,
     "role": "Nhân viên Pha chế",
+    "location": "Cửa hàng số 9 Triệu Việt Vương"
+  },
+  {
+    "id": "TV1201",
+    "name": "Lê Vũ Ngọc Duy",
+    "department": "Thương mại & Dịch vụ (Offline)",
+    "status": "Thử việc",
+    "isWorking": true,
+    "role": "Nhân viên Thương mại & Dịch vụ",
+    "location": "Cửa hàng số 9 Triệu Việt Vương"
+  },
+  {
+    "id": "TV1202",
+    "name": "Nguyễn Hoàng Thanh Hương",
+    "department": "Thương mại & Dịch vụ (Offline)",
+    "status": "Thử việc",
+    "isWorking": true,
+    "role": "Nhân viên Thương mại & Dịch vụ",
     "location": "Cửa hàng số 9 Triệu Việt Vương"
   }
 ];

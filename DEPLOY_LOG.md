@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.051] - 24/12/2026 13:02
+* **Mô tả:** Update website Thu 12/24/2026 13:02:23.75
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.050] - 24/12/2026 13:00
 * **Mô tả:** Thêm cổng đăng ký nhân sự mới (/dang-ky), tra cứu hồ sơ và quy trình Admin / Co-Admin phê duyệt cấp mã nhân sự (đồng bộ Firestore realtime)
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
