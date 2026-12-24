@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import logoImg from '../../assets/app-icon.png';
-import { 
-  Staff, 
-  IncidentRecord, 
+import {
+  Staff,
+  IncidentRecord,
   IncidentStatus,
-  Question, 
-  DepartmentLine, 
-  ParameterConfig, 
+  Question,
+  DepartmentLine,
+  ParameterConfig,
   BaselinePoint,
   AuthUser,
-  AppNotification
+  AppNotification,
+  StaffRegistration
 } from '../../types';
+import { ApproveRegistrationPayload } from '../RegistrationApprovalPanel';
 
 import { Option1SummaryView } from './Option1SummaryView';
 import { Option1StaffView } from './Option1StaffView';
@@ -28,17 +30,17 @@ import { ShiftEvaluationModal } from '../ShiftEvaluationModal';
 import { NotificationCenterModal } from '../NotificationCenterModal';
 import { RealtimeToastNotification } from '../RealtimeToastNotification';
 
-import { 
-  LayoutDashboard, 
-  Users, 
-  Trophy, 
-  Layers, 
-  BarChart3, 
+import {
+  LayoutDashboard,
+  Users,
+  Trophy,
+  Layers,
+  BarChart3,
   Sliders,
-  HelpCircle, 
-  Plus, 
-  LogOut, 
-  LogIn, 
+  HelpCircle,
+  Plus,
+  LogOut,
+  LogIn,
   Sparkles,
   Cloud,
   CloudOff,
@@ -98,6 +100,17 @@ interface Option1LayoutProps {
   onAppealIncident: (incidentId: string, reason: string) => void;
   onResolveAppeal: (incidentId: string, approved: boolean) => void;
   onSyncStaffFromSheet?: () => Promise<void>;
+  registrations?: StaffRegistration[];
+  deletedStaffIds?: string[];
+  onApproveRegistration?: (
+    registration: StaffRegistration,
+    payload: ApproveRegistrationPayload
+  ) => Promise<{ ok: boolean; reason?: string; usedDefaultPassword?: boolean }>;
+  onRejectRegistration?: (
+    registration: StaffRegistration,
+    reason: string
+  ) => Promise<{ ok: boolean; reason?: string }>;
+  onDeleteRegistration?: (registrationId: string) => Promise<{ ok: boolean; reason?: string }>;
   notifications?: AppNotification[];
   onMarkNotificationAsRead?: (id: string) => void;
   onMarkAllNotificationsAsRead?: () => void;
@@ -142,6 +155,11 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
   onAppealIncident,
   onResolveAppeal,
   onSyncStaffFromSheet,
+  registrations = [],
+  deletedStaffIds = [],
+  onApproveRegistration,
+  onRejectRegistration,
+  onDeleteRegistration,
   notifications = [],
   onMarkNotificationAsRead,
   onMarkAllNotificationsAsRead,
@@ -179,6 +197,12 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
 
   const [configSubTab, setConfigSubTab] = useState<'policy' | 'shifts' | 'questions' | 'baseline'>('policy');
   const [analyticsSubTab, setAnalyticsSubTab] = useState<'report' | 'guide'>('report');
+  const [staffSection, setStaffSection] = useState<'roster' | 'approvals'>('roster');
+
+  const pendingRegistrationsCount = React.useMemo(
+    () => registrations.filter(r => r.status === 'pending').length,
+    [registrations]
+  );
 
   useEffect(() => {
     if (activeTab === 'questions' || activeTab === 'baseline' || activeTab === 'policy') {
@@ -222,21 +246,21 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
   // Menu phân quyền: Chỉ hiển thị Cấu Hình & Báo Cáo cho Admin / Co-Admin
   const navItems = React.useMemo(() => [
     { id: 'summary', label: 'Tổng Quan', icon: LayoutDashboard },
-    { id: 'staff', label: 'Nhân Sự', icon: Users },
+    { id: 'staff', label: 'Nhân Sự', icon: Users, badge: isSuperAdmin && pendingRegistrationsCount > 0 ? pendingRegistrationsCount : undefined },
     { id: 'incidents', label: 'Phản Hồi', icon: Trophy, badge: visibleIncidentsBadgeCount > 0 ? visibleIncidentsBadgeCount : undefined },
     ...(isSuperAdmin ? [
       { id: 'config', label: 'Cấu Hình', icon: Sliders },
       { id: 'analytics', label: 'Báo Cáo & Hướng Dẫn', icon: BarChart3 },
     ] : []),
-  ], [visibleIncidentsBadgeCount, isSuperAdmin]);
+  ], [visibleIncidentsBadgeCount, isSuperAdmin, pendingRegistrationsCount]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-950/5 text-slate-900 flex flex-col font-sans selection:bg-emerald-500 selection:text-white pb-8">
-      
+
       {/* Fixed Sticky Top Header with Safe Area Support for iPhone Notch / Dynamic Island */}
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_2px_15px_rgba(0,0,0,0.04)] print:hidden transition-all duration-200 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-          
+
           {/* Brand Logo & Cloud Status Pill */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
@@ -245,10 +269,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               className="group flex items-center gap-2 p-0.5 rounded-2xl hover:scale-[1.03] transition-transform duration-200 cursor-pointer"
               title="Nhà của Thời Thanh Xuân — Về trang tổng quan"
             >
-              <img 
-                src={logoImg} 
-                alt="Logo Nhà của Thời Thanh Xuân" 
-                className="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-2xl shadow-xs ring-1 ring-amber-800/15 border border-amber-200/80 group-hover:ring-emerald-600/50 transition-all shrink-0" 
+              <img
+                src={logoImg}
+                alt="Logo Nhà của Thời Thanh Xuân"
+                className="w-9 h-9 sm:w-10 sm:h-10 object-cover rounded-2xl shadow-xs ring-1 ring-amber-800/15 border border-amber-200/80 group-hover:ring-emerald-600/50 transition-all shrink-0"
               />
               <span className="hidden xl:inline-block text-xs font-extrabold text-[#1B4332] tracking-tight whitespace-nowrap pr-1">
                 Nhà của Thời Thanh Xuân
@@ -257,7 +281,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
 
             {/* Cloud Status Pill & Quick Refresh (Minimal & Modern) */}
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 shadow-2xs">
-              <span 
+              <span
                 className="flex items-center justify-center shrink-0"
                 title={cloudSyncInfo.status === 'connected' ? "Firebase Cloud: Đang kết nối Realtime" : "Firebase Cloud: Mất kết nối"}
               >
@@ -284,7 +308,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                 title="Bấm để xoá Cache & làm mới phiên bản mới nhất ngay lập tức (không cần gỡ app)"
               >
                 <RefreshCw className={`w-2.5 h-2.5 text-emerald-700 ${isHardRefreshing ? 'animate-spin' : ''}`} />
-                <span>v1.049</span>
+                <span>v1.050</span>
               </button>
             </div>
           </div>
@@ -293,7 +317,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
           <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 backdrop-blur-md p-1 rounded-2xl border border-slate-200/80 shadow-inner shrink-0">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = 
+              const isActive =
                 activeTab === item.id ||
                 (item.id === 'config' && (activeTab === 'config' || activeTab === 'questions' || activeTab === 'baseline')) ||
                 (item.id === 'analytics' && (activeTab === 'analytics' || activeTab === 'report' || activeTab === 'guide'));
@@ -301,18 +325,16 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 relative whitespace-nowrap cursor-pointer ${
-                    isActive
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 relative whitespace-nowrap cursor-pointer ${isActive
                       ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-sm font-extrabold'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
-                      isActive ? 'bg-white text-emerald-800' : 'bg-emerald-500/20 text-emerald-800'
-                    }`}>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isActive ? 'bg-white text-emerald-800' : 'bg-emerald-500/20 text-emerald-800'
+                      }`}>
                       {item.badge}
                     </span>
                   )}
@@ -433,13 +455,13 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
       {isMobileMenuOpen && (
         <>
           {/* Backdrop Overlay to close when clicking outside */}
-          <div 
+          <div
             className="md:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-200"
             onClick={() => setIsMobileMenuOpen(false)}
           />
 
           <div className="md:hidden fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+3.75rem)] z-50 max-h-[calc(100vh-env(safe-area-inset-top,0px)-5.5rem)] overflow-y-auto backdrop-blur-2xl bg-white/95 border border-white/90 shadow-2xl rounded-3xl p-3.5 space-y-3.5 transition-all duration-300 animate-in fade-in slide-in-from-top-4">
-            
+
             {/* KHỐI 1: THÔNG TIN NGƯỜI DÙNG */}
             {currentUser ? (
               <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/60 to-slate-50 border border-emerald-100 shadow-2xs flex items-center justify-between gap-3">
@@ -542,7 +564,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                 <div className="text-left">
                   <div className="text-xs font-black flex items-center gap-1.5 text-emerald-900">
                     <span>Làm Mới Cache & Nhận Bản Mới</span>
-                    <span className="px-1.5 py-0.2 rounded-md bg-emerald-200 text-emerald-900 text-[9px] font-mono font-black">v1.049</span>
+                    <span className="px-1.5 py-0.2 rounded-md bg-emerald-200 text-emerald-900 text-[9px] font-mono font-black">v1.050</span>
                   </div>
                   <div className="text-[10px] text-emerald-700 font-medium">Bấm 1 chạm xoá cache & cập nhật tính năng mới</div>
                 </div>
@@ -564,11 +586,11 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 {navItems.map((item, idx) => {
                   const Icon = item.icon;
-                  const isActive = 
+                  const isActive =
                     activeTab === item.id ||
                     (item.id === 'config' && (activeTab === 'config' || activeTab === 'questions' || activeTab === 'baseline' || activeTab === 'policy')) ||
                     (item.id === 'analytics' && (activeTab === 'analytics' || activeTab === 'report' || activeTab === 'guide'));
-                  
+
                   const isFullWidth = (navItems.length % 2 !== 0) && (idx === navItems.length - 1);
 
                   return (
@@ -578,20 +600,17 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                         setActiveTab(item.id);
                         setIsMobileMenuOpen(false);
                       }}
-                      className={`group relative flex items-center gap-2.5 p-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer ${
-                        isFullWidth ? 'col-span-2' : ''
-                      } ${
-                        isActive
+                      className={`group relative flex items-center gap-2.5 p-2.5 rounded-2xl text-xs font-bold transition-all text-left cursor-pointer ${isFullWidth ? 'col-span-2' : ''
+                        } ${isActive
                           ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/25 border border-emerald-600'
                           : 'bg-slate-50/90 hover:bg-slate-100 text-slate-700 border border-slate-200/70 shadow-2xs'
-                      }`}
+                        }`}
                     >
-                      <div className={`p-1.5 rounded-xl shrink-0 transition-colors ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-white text-emerald-800 shadow-2xs border border-slate-200/60'
-                      }`}>
+                      <div className={`p-1.5 rounded-xl shrink-0 transition-colors ${isActive ? 'bg-white/20 text-white' : 'bg-white text-emerald-800 shadow-2xs border border-slate-200/60'
+                        }`}>
                         <Icon className="w-4 h-4" />
                       </div>
-                      
+
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-bold leading-tight">
                           {item.label}
@@ -609,9 +628,8 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                       </div>
 
                       {item.badge && (
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
-                          isActive ? 'bg-white text-emerald-800' : 'bg-rose-500 text-white'
-                        }`}>
+                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${isActive ? 'bg-white text-emerald-800' : 'bg-rose-500 text-white'
+                          }`}>
                           {item.badge}
                         </span>
                       )}
@@ -765,6 +783,13 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               setShowAdminPasswordModal(true);
             }}
             onSyncStaffFromSheet={onSyncStaffFromSheet}
+            registrations={registrations}
+            deletedStaffIds={deletedStaffIds}
+            onApproveRegistration={onApproveRegistration}
+            onRejectRegistration={onRejectRegistration}
+            onDeleteRegistration={onDeleteRegistration}
+            initialSection={staffSection}
+            onSectionChange={setStaffSection}
           />
         )}
 
@@ -795,11 +820,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setConfigSubTab('policy')}
-                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
-                  configSubTab === 'policy'
+                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${configSubTab === 'policy'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">100đ Chấp Hành</span>
@@ -809,11 +833,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setConfigSubTab('shifts')}
-                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
-                  configSubTab === 'shifts'
+                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${configSubTab === 'shifts'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Lịch Ca</span>
@@ -823,11 +846,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setConfigSubTab('questions')}
-                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
-                  configSubTab === 'questions'
+                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${configSubTab === 'questions'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Tiêu Chí</span>
@@ -837,11 +859,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setConfigSubTab('baseline')}
-                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${
-                  configSubTab === 'baseline'
+                className={`flex-1 py-2 px-2 sm:px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap ${configSubTab === 'baseline'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md shadow-emerald-700/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Tham Số</span>
@@ -892,7 +913,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <BaselineView
                 baselinePoints={baselinePoints}
                 params={params}
-                onUpdateParams={onUpdateParams || (() => {})}
+                onUpdateParams={onUpdateParams || (() => { })}
                 currentUser={currentUser}
               />
             )}
@@ -907,11 +928,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setAnalyticsSubTab('report')}
-                className={`flex-1 py-2 px-3 sm:px-4 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
-                  analyticsSubTab === 'report'
+                className={`flex-1 py-2 px-3 sm:px-4 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${analyticsSubTab === 'report'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Báo Cáo</span>
@@ -921,11 +941,10 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setAnalyticsSubTab('guide')}
-                className={`flex-1 py-2 px-3 sm:px-4 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
-                  analyticsSubTab === 'guide'
+                className={`flex-1 py-2 px-3 sm:px-4 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${analyticsSubTab === 'guide'
                     ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/25'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span className="sm:hidden">Hướng Dẫn</span>
@@ -1016,7 +1035,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
         <div className={`grid gap-1 mx-auto ${navItems.length <= 3 ? 'grid-cols-3 max-w-sm' : 'grid-cols-5 max-w-md'}`}>
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = 
+            const isActive =
               activeTab === item.id ||
               (item.id === 'config' && (activeTab === 'config' || activeTab === 'questions' || activeTab === 'baseline' || activeTab === 'policy')) ||
               (item.id === 'analytics' && (activeTab === 'analytics' || activeTab === 'report' || activeTab === 'guide'));
@@ -1028,13 +1047,11 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                   setActiveTab(item.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`relative flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
-                  isActive ? 'text-[#1B4332]' : 'text-slate-400 hover:text-slate-600'
-                }`}
+                className={`relative flex flex-col items-center justify-center py-1 px-1 rounded-2xl transition-all duration-200 active:scale-90 cursor-pointer ${isActive ? 'text-[#1B4332]' : 'text-slate-400 hover:text-slate-600'
+                  }`}
               >
-                <div className={`relative p-1.5 rounded-xl transition-all duration-200 ${
-                  isActive ? 'bg-emerald-100/80 text-[#1B4332] shadow-2xs scale-105' : ''
-                }`}>
+                <div className={`relative p-1.5 rounded-xl transition-all duration-200 ${isActive ? 'bg-emerald-100/80 text-[#1B4332] shadow-2xs scale-105' : ''
+                  }`}>
                   <Icon className="w-5 h-5" />
                   {item.badge !== undefined && (
                     <span className="absolute -top-1 -right-1 min-w-[15px] h-3.5 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-xs">
@@ -1042,9 +1059,8 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
                     </span>
                   )}
                 </div>
-                <span className={`text-[10px] tracking-tight mt-0.5 truncate max-w-full ${
-                  isActive ? 'font-black text-[#1B4332]' : 'font-semibold text-slate-500'
-                }`}>
+                <span className={`text-[10px] tracking-tight mt-0.5 truncate max-w-full ${isActive ? 'font-black text-[#1B4332]' : 'font-semibold text-slate-500'
+                  }`}>
                   {item.label}
                 </span>
               </button>
@@ -1197,7 +1213,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
         onClose={() => setShowAdminPasswordModal(false)}
         staffList={staffList}
         userPasswords={userPasswords}
-        onUpdatePassword={onUpdatePassword || (() => {})}
+        onUpdatePassword={onUpdatePassword || (() => { })}
         onResetAllPasswords={onResetAllPasswords}
         currentUser={currentUser}
         initialSelectedStaffId={adminPasswordTargetId}
@@ -1215,9 +1231,9 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
         onClose={() => setShowNotificationCenter(false)}
         notifications={notifications}
         currentUser={currentUser}
-        onMarkAsRead={onMarkNotificationAsRead || (() => {})}
-        onMarkAllAsRead={onMarkAllNotificationsAsRead || (() => {})}
-        onClearAll={onClearAllNotifications || (() => {})}
+        onMarkAsRead={onMarkNotificationAsRead || (() => { })}
+        onMarkAllAsRead={onMarkAllNotificationsAsRead || (() => { })}
+        onClearAll={onClearAllNotifications || (() => { })}
         onSelectIncident={() => {
           setActiveTab('incidents');
         }}
@@ -1226,7 +1242,7 @@ export const Option1Layout: React.FC<Option1LayoutProps> = ({
       {/* Realtime Toast Notification Floating Alert */}
       <RealtimeToastNotification
         notification={toastNotification}
-        onClose={onCloseToastNotification || (() => {})}
+        onClose={onCloseToastNotification || (() => { })}
         onClick={() => {
           setShowNotificationCenter(true);
         }}

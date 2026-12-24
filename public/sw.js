@@ -1,5 +1,5 @@
 // Staffpoint Service Worker for Mobile Notifications & PWA
-const CACHE_NAME = 'staffpoint-v1.049';
+const CACHE_NAME = 'staffpoint-v1.050';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -252,3 +252,30 @@ export interface AdminFeedback {
   status: 'Mới tiếp nhận' | 'Đã xem' | 'Đã ghi nhận & xử lý' | 'Đã đóng';
   adminNote?: string;
 }
+
+export type RegistrationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface StaffRegistration {
+  id: string; // Mã nội bộ duy nhất
+  requestCode: string; // Mã hồ sơ dễ tra cứu: DK-YYMM-XXX
+  name: string;
+  phone: string;
+  email?: string;
+  dateOfBirth?: string;
+  startDate?: string;
+  department: string;
+  line: string;
+  role: string;
+  speechCapability: SpeechType;
+  location: string;
+  note?: string;
+  hasCustomPassword?: boolean; // Đánh dấu nhân sự đã tự đặt mật khẩu riêng
+  pendingPassword?: string; // Chỉ tồn tại khi chờ duyệt, tự động xóa khi đã duyệt/từ chối
+  status: RegistrationStatus;
+  createdAt: string;
+  assignedStaffId?: string; // Mã NV được Admin/Co-Admin cấp khi duyệt (vd: TTX032)
+  reviewedBy?: string; // ID người duyệt (ADMIN / TTXxxx)
+  reviewedByName?: string; // Tên người duyệt
+  reviewedAt?: string;
+  reviewNote?: string; // Ghi chú duyệt hoặc lý do từ chối
+}

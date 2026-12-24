@@ -425,3 +425,178 @@ export const syncIncidentsToCloudAtomic = async (incidentsToSync: any[]): Promis
   }
 };
 
+/**
+ * Gửi hồ sơ đăng ký nhân sự mới lên Firestore (`ncttx_data/staff_registrations`) bằng Transaction
+ * để tránh ghi đè khi nhiều nhân sự gửi cùng lúc và kiểm tra trùng SĐT đang chờ duyệt.
+ */
+export const submitRegistrationAtomic = async (
+  registration: any
+): Promise<{ ok: boolean; reason?: string; list?: any[] }> => {
+  if (!isFirebaseConfigured() || !registration || !registration.id) {
+    return { ok: false, reason: 'Chưa cấu hình kết nối Firebase Cloud.' };
+  }
+  try {
+    const docRef = doc(db, 'ncttx_data', 'staff_registrations');
+    const cleanPhone = String(registration.phone || '').replace(/\D/g, '');
+    let finalList: any[] = [];
+    let dupFound = false;
+
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(docRef);
+      let currentList: any[] = [];
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.payload)) {
+          currentList = data.payload;
+        }
+      }
+
+      if (cleanPhone) {
+        const existingPending = currentList.find(
+          (item) =>
+            item &&
+            item.status === 'pending' &&
+            String(item.phone || '').replace(/\D/g, '') === cleanPhone
+        );
+        if (existingPending) {
+          dupFound = true;
+          finalList = currentList;
+          return;
+        }
+      }
+
+      const cleanedReg = stripUndefinedDeep(registration);
+      finalList = [cleanedReg, ...currentList.filter((item) => item && item.id !== cleanedReg.id)];
+      transaction.set(docRef, {
+        payload: stripUndefinedDeep(finalList),
+        updatedAt: new Date().toISOString(),
+      });
+    });
+
+    if (dupFound) {
+      return {
+        ok: false,
+        reason: 'Số điện thoại này hiện đã có một hồ sơ đang chờ duyệt. Vui lòng dùng mục "Tra cứu hồ sơ" để kiểm tra tiến độ!',
+      };
+    }
+
+    updateCloudState('connected', null);
+    return { ok: true, list: finalList };
+  } catch (error: any) {
+    console.error('Lỗi gửi hồ sơ đăng ký lên Firestore:', error);
+    const errMsg = error?.message || String(error);
+    updateCloudState('error', errMsg);
+    return { ok: false, reason: errMsg };
+  }
+};
+
+/**
+ * Xử lý duyệt / từ chối hồ sơ đăng ký nhân sự bằng Transaction
+ * Đảm bảo nếu 2 Admin/Co-Admin bấm duyệt cùng lúc thì chỉ người đầu tiên thành công.
+ * Tự động xóa trường `pendingPassword` sau khi xử lý.
+ */
+export const processRegistrationAtomic = async (
+  registrationId: string,
+  updater: (current: any) => any
+): Promise<{ ok: boolean; reason?: string; record?: any; previous?: any; list?: any[] }> => {
+  if (!isFirebaseConfigured()) {
+    return { ok: false, reason: 'Chưa cấu hình kết nối Firebase Cloud.' };
+  }
+  try {
+    const docRef = doc(db, 'ncttx_data', 'staff_registrations');
+    let result: { ok: boolean; reason?: string; record?: any; previous?: any; list?: any[] } = {
+      ok: false,
+      reason: 'Không tìm thấy hồ sơ đăng ký.',
+    };
+
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(docRef);
+      let currentList: any[] = [];
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.payload)) {
+          currentList = data.payload;
+        }
+      }
+
+      const idx = currentList.findIndex((item) => item && item.id === registrationId);
+      if (idx < 0) {
+        result = { ok: false, reason: 'Hồ sơ đăng ký không còn tồn tại trên hệ thống.' };
+        return;
+      }
+
+      const currentRecord = currentList[idx];
+      if (currentRecord.status !== 'pending') {
+        const statusText = currentRecord.status === 'approved' ? 'đã được duyệt' : 'đã bị từ chối';
+        const byName = currentRecord.reviewedByName ? ` bởi ${currentRecord.reviewedByName}` : '';
+        result = { ok: false, reason: `Hồ sơ này ${statusText}${byName} trước đó.` };
+        return;
+      }
+
+      const updatedRaw = updater(currentRecord);
+      const updatedRecord = { ...updatedRaw };
+      delete updatedRecord.pendingPassword;
+      const cleanedRecord = stripUndefinedDeep(updatedRecord);
+
+      const nextList = [...currentList];
+      nextList[idx] = cleanedRecord;
+      transaction.set(docRef, {
+        payload: stripUndefinedDeep(nextList),
+        updatedAt: new Date().toISOString(),
+      });
+
+      result = {
+        ok: true,
+        record: cleanedRecord,
+        previous: currentRecord,
+        list: nextList,
+      };
+    });
+
+    updateCloudState('connected', null);
+    return result;
+  } catch (error: any) {
+    console.error('Lỗi cập nhật hồ sơ đăng ký:', error);
+    const errMsg = error?.message || String(error);
+    updateCloudState('error', errMsg);
+    return { ok: false, reason: errMsg };
+  }
+};
+
+/**
+ * Xóa một hồ sơ đăng ký đã xử lý khỏi Firestore (`ncttx_data/staff_registrations`)
+ */
+export const deleteRegistrationAtomic = async (
+  registrationId: string
+): Promise<{ ok: boolean; reason?: string; list?: any[] }> => {
+  if (!isFirebaseConfigured()) {
+    return { ok: false, reason: 'Chưa cấu hình kết nối Firebase Cloud.' };
+  }
+  try {
+    const docRef = doc(db, 'ncttx_data', 'staff_registrations');
+    let nextList: any[] = [];
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(docRef);
+      let currentList: any[] = [];
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data && Array.isArray(data.payload)) {
+          currentList = data.payload;
+        }
+      }
+      nextList = currentList.filter((item) => item && item.id !== registrationId);
+      transaction.set(docRef, {
+        payload: stripUndefinedDeep(nextList),
+        updatedAt: new Date().toISOString(),
+      });
+    });
+    updateCloudState('connected', null);
+    return { ok: true, list: nextList };
+  } catch (error: any) {
+    console.error('Lỗi xóa hồ sơ đăng ký:', error);
+    const errMsg = error?.message || String(error);
+    updateCloudState('error', errMsg);
+    return { ok: false, reason: errMsg };
+  }
+};
+

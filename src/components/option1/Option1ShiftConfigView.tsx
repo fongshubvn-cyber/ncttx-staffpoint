@@ -2,27 +2,27 @@ import React, { useState } from 'react';
 import { ParameterConfig, AuthUser } from '../../types';
 import { DEFAULT_SHIFT_SHEET_URL, fetchAndParseShiftWorkbook } from '../../services/shiftService';
 import { isSystemAdmin } from '../../utils/calculator';
-import { 
-  Clock, 
-  Link as LinkIcon, 
-  RefreshCw, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Save, 
-  RotateCcw, 
-  Sparkles, 
-  Megaphone, 
-  Users, 
+import {
+  Clock,
+  Link as LinkIcon,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  Save,
+  RotateCcw,
+  Sparkles,
+  Megaphone,
+  Users,
   FileSpreadsheet,
   Info,
   Bell,
   Volume2
 } from 'lucide-react';
-import { 
-  triggerBrowserNotification, 
-  playNotificationSound, 
+import {
+  triggerBrowserNotification,
+  playNotificationSound,
   requestBrowserNotificationPermission,
-  isBrowserNotificationGranted 
+  isBrowserNotificationGranted
 } from '../../services/notificationService';
 
 interface Option1ShiftConfigViewProps {
@@ -158,7 +158,7 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
 
       {/* Main Settings Card */}
       <div className="p-5 sm:p-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
-        
+
         {/* Section 1: Google Sheet URL */}
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -202,11 +202,10 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
 
           {/* Test Result Message Box */}
           {testResult && (
-            <div className={`p-4 rounded-2xl border transition-all ${
-              testResult.success 
-                ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950' 
+            <div className={`p-4 rounded-2xl border transition-all ${testResult.success
+                ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
                 : 'bg-rose-50/90 border-rose-200 text-rose-950'
-            }`}>
+              }`}>
               <div className="flex items-start gap-2.5">
                 {testResult.success ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
@@ -249,11 +248,10 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
                   type="button"
                   disabled={!isAdmin}
                   onClick={() => setScanInterval(opt.val)}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                    isSelected
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative ${isSelected
                       ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-400/30 shadow-2xs'
                       : 'bg-slate-50/60 border-slate-200 hover:bg-slate-100'
-                  }`}
+                    }`}
                 >
                   {opt.badge && (
                     <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[9px] font-black uppercase">
@@ -280,7 +278,7 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            
+
             {/* Box 1: Điểm trừ Nhắc nhở mặc định (YÊU CẦU: 0.5đ) */}
             <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 space-y-3">
               <div className="flex items-center justify-between">
@@ -305,11 +303,10 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
                     type="button"
                     disabled={!isAdmin}
                     onClick={() => setDefaultPenalty(val)}
-                    className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer ${
-                      defaultPenalty === val
+                    className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer ${defaultPenalty === val
                         ? 'bg-amber-600 text-white border-amber-600 shadow-2xs scale-105'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     {val}đ {val === -0.5 ? '★' : ''}
                   </button>
@@ -354,11 +351,10 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
                     type="button"
                     disabled={!isAdmin}
                     onClick={() => setDefaultReward(val)}
-                    className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer ${
-                      defaultReward === val
+                    className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all border cursor-pointer ${defaultReward === val
                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs scale-105'
                         : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     +{val}đ {val === 0.5 ? '★' : ''}
                   </button>
@@ -436,11 +432,10 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
                   type="button"
                   disabled={!isAdmin}
                   onClick={() => setStaffSyncInterval(opt.val)}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                    isSelected
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative ${isSelected
                       ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-400/30 shadow-2xs'
                       : 'bg-slate-50/60 border-slate-200 hover:bg-slate-100'
-                  }`}
+                    }`}
                 >
                   {opt.badge && (
                     <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[9px] font-black uppercase">
@@ -505,14 +500,12 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
                 type="button"
                 disabled={!isAdmin}
                 onClick={() => setEnableNotifications(!enableNotifications)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  enableNotifications ? 'bg-emerald-600' : 'bg-slate-300'
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${enableNotifications ? 'bg-emerald-600' : 'bg-slate-300'
+                  }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                    enableNotifications ? 'translate-x-5' : 'translate-x-0'
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${enableNotifications ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                 />
               </button>
             </div>
@@ -528,7 +521,7 @@ export const Option1ShiftConfigView: React.FC<Option1ShiftConfigViewProps> = ({
             <div>
               <div className="text-xs font-black text-slate-900 flex items-center gap-2">
                 <span>Bộ Nhớ Đệm & Cập Nhật Phiên Bản</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-mono font-black">v1.049</span>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-mono font-black">v1.050</span>
               </div>
               <div className="text-[11px] text-slate-500 font-medium mt-0.5">
                 Xoá sạch bộ nhớ đệm (CacheStorage) và nạp lại phiên bản mới nhất ngay lập tức mà không cần cài lại app.

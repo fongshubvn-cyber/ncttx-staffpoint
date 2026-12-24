@@ -1,22 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import logoImg from '../assets/logo-paper.png';
 import { AuthUser, Staff } from '../types';
 import { isSystemAdmin } from '../utils/calculator';
 import { getRememberedUserId, savePersistedAuthUser } from '../utils/authCookie';
-import { 
-  User, 
-  KeyRound, 
-  ShieldAlert, 
-  CheckCircle2, 
-  LogOut, 
-  ArrowRight, 
-  ShieldCheck, 
-  Eye, 
-  EyeOff, 
-  Building, 
+import {
+  User,
+  KeyRound,
+  ShieldAlert,
+  CheckCircle2,
+  LogOut,
+  ArrowRight,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  Building,
   Briefcase,
   Smartphone,
-  ChevronRight 
+  ChevronRight,
+  UserPlus,
+  Search
 } from 'lucide-react';
 import { AppInstallGuideModal } from './AppInstallGuideModal';
 
@@ -30,6 +32,8 @@ interface LoginModalProps {
   userPasswords: Record<string, string>;
   onUpdatePassword: (userId: string, newPass: string) => void;
   isStandalone?: boolean;
+  onOpenRegistration?: (tab?: 'register' | 'lookup') => void;
+  prefillUserId?: string;
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
@@ -42,8 +46,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   userPasswords,
   onUpdatePassword,
   isStandalone = false,
+  onOpenRegistration,
+  prefillUserId,
 }) => {
-  const [idInput, setIdInput] = useState<string>(() => getRememberedUserId());
+  const [idInput, setIdInput] = useState<string>(() => prefillUserId || getRememberedUserId());
+
+  useEffect(() => {
+    if (prefillUserId) {
+      setIdInput(prefillUserId);
+    }
+  }, [prefillUserId]);
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [rememberMe, setRememberMe] = useState<boolean>(true);
@@ -189,13 +201,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-[#FAF9F5] selection:bg-[#1B4332] selection:text-white">
-      
+
       {/* Background Soft Organic Radial Light */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#1B4332]/5 via-transparent to-[#1B4332]/10 pointer-events-none" />
 
       {/* Main Login Card - Simple, Clean & Modern */}
       <div className="relative w-full max-w-sm bg-white rounded-3xl shadow-xl border border-emerald-900/10 p-6 sm:p-8 overflow-hidden transform transition-all my-auto">
-        
+
         {/* Close Button (if non-standalone modal) */}
         {!isStandalone && (
           <button
@@ -209,10 +221,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         {/* Clean Logo Banner Header */}
         <div className="text-center mb-6">
-          <img 
-            src={logoImg} 
-            alt="Logo Nhà của Thời Thanh Xuân" 
-            className="w-40 sm:w-44 h-auto object-cover mx-auto mb-3 rounded-2xl shadow-sm border border-amber-200/80" 
+          <img
+            src={logoImg}
+            alt="Logo Nhà của Thời Thanh Xuân"
+            className="w-40 sm:w-44 h-auto object-cover mx-auto mb-3 rounded-2xl shadow-sm border border-amber-200/80"
           />
           <h2 className="text-lg sm:text-xl font-extrabold text-[#1B4332] tracking-tight">
             Nhà của Thời Thanh Xuân
@@ -335,7 +347,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         ) : (
           /* CASE 3: Clean & Simple Direct Login Form */
           <form onSubmit={handleSubmitLogin} className="space-y-4">
-            
+
             {/* User ID Input */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -407,6 +419,28 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <ArrowRight className="w-4 h-4 text-emerald-300" />
               </button>
             </div>
+
+            {/* New Staff Registration Portal Entry */}
+            {onOpenRegistration && (
+              <div className="pt-3 border-t border-slate-100 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenRegistration('register')}
+                  className="w-full py-2.5 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300/80 text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4 text-amber-700" />
+                  <span>Nhân sự mới? Đăng ký tài khoản tại đây</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenRegistration('lookup')}
+                  className="w-full py-1.5 text-[11px] font-bold text-emerald-800 hover:text-[#1B4332] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Search className="w-3 h-3" />
+                  <span>Tra cứu trạng thái hồ sơ đã đăng ký</span>
+                </button>
+              </div>
+            )}
 
           </form>
         )}

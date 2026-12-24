@@ -10,6 +10,8 @@ import { HistoryView } from './components/HistoryView';
 import { GuideView } from './components/GuideView';
 import { IncidentFormModal } from './components/IncidentFormModal';
 import { LoginModal } from './components/LoginModal';
+import { StaffRegistrationPortal } from './components/StaffRegistrationPortal';
+import { ApproveRegistrationPayload } from './components/RegistrationApprovalPanel';
 import { Option1Layout } from './components/option1/Option1Layout';
 import { NotificationPermissionBanner } from './components/NotificationPermissionBanner';
 
@@ -23,7 +25,8 @@ import {
   BaselinePoint,
   ParameterConfig,
   AuthUser,
-  AppNotification
+  AppNotification,
+  StaffRegistration
 } from './types';
 
 import {
@@ -44,7 +47,10 @@ import {
   saveIncidentImage,
   syncIncidentsToCloudAtomic,
   pushSystemAlertToCloud,
-  getLastCloudError
+  getLastCloudError,
+  submitRegistrationAtomic,
+  processRegistrationAtomic,
+  deleteRegistrationAtomic
 } from './config/firebase';
 import {
   isDeptHeadOrAboveRole,
@@ -81,6 +87,41 @@ export function App() {
   const [incidentModalTargetId, setIncidentModalTargetId] = useState<string | undefined>(undefined);
   const [incidentModalType, setIncidentModalType] = useState<IncidentType | undefined>(undefined);
   const [showLoginModal, setShowLoginModal] = useState<boolean>(false);
+  const [prefillLoginId, setPrefillLoginId] = useState<string>('');
+  const [registrationInitialTab, setRegistrationInitialTab] = useState<'register' | 'lookup'>(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('tab') === 'lookup' || sp.get('mode') === 'lookup') return 'lookup';
+    } catch (e) { }
+    return 'register';
+  });
+  const [showRegistrationPortal, setShowRegistrationPortal] = useState<boolean>(() => {
+    try {
+      const path = (window.location.pathname || '').toLowerCase();
+      const sp = new URLSearchParams(window.location.search);
+      return (
+        path.includes('/dang-ky') ||
+        path.includes('/register') ||
+        sp.get('register') === '1' ||
+        sp.get('mode') === 'register' ||
+        sp.get('mode') === 'lookup'
+      );
+    } catch (e) {
+      return false;
+    }
+  });
+  const [registrations, setRegistrations] = useState<StaffRegistration[]>(() => {
+    try {
+      const saved = localStorage.getItem('ncttx_staff_registrations');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) { }
+    return [];
+  });
+  const isInitialRegSnapshotRef = React.useRef<boolean>(true);
+  const knownRegIdsRef = React.useRef<Set<string>>(new Set());
   const [incidentsFilterType, setIncidentsFilterType] = useState<string>('all');
   const [notifications, setNotifications] = useState<AppNotification[]>(() => getSavedNotifications());
   const [toastNotification, setToastNotification] = useState<AppNotification | null>(null);
@@ -457,6 +498,39 @@ export function App() {
       isFirstAlertSnap = false;
     });
 
+    // Lắng nghe hồ sơ đăng ký nhân sự mới realtime
+    const unsubRegistrations = subscribeToCollection('staff_registrations', (regData) => {
+      isCloudLoadedRef.current['staff_registrations'] = true;
+      if (Array.isArray(regData)) {
+        const sorted = [...regData].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        if (isInitialRegSnapshotRef.current) {
+          isInitialRegSnapshotRef.current = false;
+          knownRegIdsRef.current = new Set(sorted.map((r: StaffRegistration) => r.id));
+        } else {
+          const curUser = currentUserRef.current;
+          sorted.forEach((reg: StaffRegistration) => {
+            if (reg && reg.id && !knownRegIdsRef.current.has(reg.id)) {
+              knownRegIdsRef.current.add(reg.id);
+              if (reg.status === 'pending' && isSystemAdmin(curUser)) {
+                dispatchNotifRef.current({
+                  id: `NOTIF-REG-${reg.id}`,
+                  recipientId: 'ADMIN',
+                  title: `📝 Hồ sơ nhân sự mới: ${reg.name}`,
+                  body: `[${reg.requestCode}] ${reg.name} (${reg.phone}) vừa đăng ký vào phòng ${reg.department} • ${reg.location}. Mở tab Nhân Sự → Duyệt đăng ký mới để xử lý.`,
+                  type: 'system',
+                  createdAt: reg.createdAt || new Date().toISOString(),
+                  isRead: false,
+                  senderName: reg.name,
+                }, false);
+              }
+            }
+          });
+        }
+        setRegistrations(sorted);
+        localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sorted));
+      }
+    }, []);
+
     return () => {
       unsubStaff();
       unsubDeletedStaff();
@@ -465,6 +539,7 @@ export function App() {
       unsubParams();
       unsubPasswords();
       unsubSystemAlerts();
+      unsubRegistrations();
     };
   }, []);
 
@@ -717,14 +792,21 @@ export function App() {
   const handleRefreshCloudData = async () => {
     setIsRefreshingCloud(true);
     try {
-      const [staffData, incidentData, questionData, paramData, passwordData, deletedData] = await Promise.all([
+      const [staffData, incidentData, questionData, paramData, passwordData, deletedData, regData] = await Promise.all([
         fetchDocFromCloud('staff_list'),
         fetchDocFromCloud('incidents'),
         fetchDocFromCloud('questions'),
         fetchDocFromCloud('params'),
         fetchDocFromCloud('user_passwords'),
         fetchDocFromCloud('deleted_staff_ids'),
+        fetchDocFromCloud('staff_registrations'),
       ]);
+
+      if (Array.isArray(regData)) {
+        const sortedRegs = [...regData].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setRegistrations(sortedRegs);
+        localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sortedRegs));
+      }
 
       let activeDeletedIds: string[] = deletedStaffIds;
       if (Array.isArray(deletedData)) {
@@ -1332,6 +1414,191 @@ export function App() {
     });
   };
 
+  // Handlers: Staff Registration Portal & Admin/Co-Admin Approval Workflow
+  const handleOpenRegistrationPortal = (tab: 'register' | 'lookup' = 'register') => {
+    setRegistrationInitialTab(tab);
+    setShowRegistrationPortal(true);
+    try {
+      const nextUrl = tab === 'lookup' ? '/dang-ky?tab=lookup' : '/dang-ky';
+      window.history.replaceState({}, '', nextUrl);
+    } catch (e) { }
+  };
+
+  const handleCloseRegistrationPortal = (prefillStaffId?: string) => {
+    if (prefillStaffId) setPrefillLoginId(prefillStaffId);
+    setShowRegistrationPortal(false);
+    try {
+      window.history.replaceState({}, '', '/');
+    } catch (e) { }
+  };
+
+  const handleSubmitRegistration = async (
+    registration: StaffRegistration
+  ): Promise<{ ok: boolean; reason?: string }> => {
+    const res = await submitRegistrationAtomic(registration);
+    if (!res.ok) {
+      return { ok: false, reason: res.reason };
+    }
+
+    knownRegIdsRef.current.add(registration.id);
+    if (Array.isArray(res.list)) {
+      const sorted = [...res.list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      setRegistrations(sorted);
+      localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sorted));
+    }
+
+    // Đẩy cảnh báo realtime tới Admin & Co-Admin qua kênh system_alerts
+    const alertNotif: AppNotification = {
+      id: `NOTIF-REG-${registration.id}`,
+      recipientId: 'ADMIN',
+      title: `📝 Hồ sơ nhân sự mới: ${registration.name}`,
+      body: `[${registration.requestCode}] ${registration.name} (${registration.phone}) vừa đăng ký vào phòng ${registration.department} • ${registration.location}. Mở tab Nhân Sự → Duyệt đăng ký mới để xử lý.`,
+      type: 'system',
+      createdAt: registration.createdAt || new Date().toISOString(),
+      isRead: false,
+      senderName: registration.name,
+    };
+    pushSystemAlertToCloud(alertNotif).catch(() => { });
+
+    return { ok: true };
+  };
+
+  const handleApproveRegistration = async (
+    registration: StaffRegistration,
+    payload: ApproveRegistrationPayload
+  ): Promise<{ ok: boolean; reason?: string; usedDefaultPassword?: boolean }> => {
+    if (!isSystemAdmin(currentUser)) {
+      return { ok: false, reason: 'Chỉ Admin hoặc Co-Admin mới có quyền duyệt nhân sự mới!' };
+    }
+
+    const cleanId = payload.staffId.trim().toUpperCase();
+    if (cleanId === 'ADMIN' || staffList.some(s => s.id.trim().toUpperCase() === cleanId)) {
+      return { ok: false, reason: `Mã nhân viên "${cleanId}" đã tồn tại trên hệ thống!` };
+    }
+
+    const nowIso = new Date().toISOString();
+    const res = await processRegistrationAtomic(registration.id, (cur) => ({
+      ...cur,
+      status: 'approved',
+      assignedStaffId: cleanId,
+      department: payload.department,
+      line: payload.line,
+      role: payload.role,
+      location: payload.location,
+      speechCapability: payload.speechCapability,
+      reviewedBy: currentUser?.id || 'ADMIN',
+      reviewedByName: currentUser?.name || 'Admin',
+      reviewedAt: nowIso,
+      reviewNote: payload.reviewNote,
+    }));
+
+    if (!res.ok) {
+      return { ok: false, reason: res.reason };
+    }
+
+    if (Array.isArray(res.list)) {
+      const sorted = [...res.list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      setRegistrations(sorted);
+      localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sorted));
+    }
+
+    // Tạo hồ sơ nhân sự chính thức với điểm nền chuẩn
+    const baseTarget: Staff = {
+      id: cleanId,
+      name: payload.name,
+      role: payload.role,
+      positionCategory: payload.jobLevel,
+      department: payload.department,
+      line: payload.line,
+      assignedLines: payload.assignedLines.length > 0 ? payload.assignedLines : undefined,
+      speechCapability: payload.speechCapability,
+      location: payload.location,
+      joinDate: registration.startDate || nowIso.split('T')[0],
+      status: payload.status,
+      evaluationCount: 0,
+      generalScore: 4.08,
+      techScore: 4.08,
+      totalScore: 4.08,
+      salaryTier: 4,
+      jobLevel: payload.jobLevel,
+      isManager: payload.isManager,
+      isAdmin: false,
+      policyScore: params.defaultPolicyScore ?? 100,
+    };
+    const baselines = getStaffBaselineScores(baseTarget, params);
+    const newStaffObj: Staff = {
+      ...baseTarget,
+      generalScore: baselines.generalScore,
+      techScore: baselines.techScore,
+      mgmtScore: baselines.mgmtScore,
+      totalScore: baselines.totalScore,
+      salaryTier: baselines.salaryTier,
+      hasCustomTechScore: false,
+      hasCustomMgmtScore: false,
+    };
+
+    handleAddStaff(newStaffObj);
+
+    const chosenPass = typeof res.previous?.pendingPassword === 'string'
+      ? res.previous.pendingPassword.trim()
+      : '';
+    const usedDefaultPassword = !chosenPass;
+    handleUpdatePassword(cleanId, chosenPass || '123456');
+
+    return { ok: true, usedDefaultPassword };
+  };
+
+  const handleRejectRegistration = async (
+    registration: StaffRegistration,
+    reason: string
+  ): Promise<{ ok: boolean; reason?: string }> => {
+    if (!isSystemAdmin(currentUser)) {
+      return { ok: false, reason: 'Chỉ Admin hoặc Co-Admin mới có quyền từ chối hồ sơ!' };
+    }
+
+    const res = await processRegistrationAtomic(registration.id, (cur) => ({
+      ...cur,
+      status: 'rejected',
+      reviewedBy: currentUser?.id || 'ADMIN',
+      reviewedByName: currentUser?.name || 'Admin',
+      reviewedAt: new Date().toISOString(),
+      reviewNote: reason,
+    }));
+
+    if (!res.ok) {
+      return { ok: false, reason: res.reason };
+    }
+
+    if (Array.isArray(res.list)) {
+      const sorted = [...res.list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      setRegistrations(sorted);
+      localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sorted));
+    }
+
+    return { ok: true };
+  };
+
+  const handleDeleteRegistration = async (
+    registrationId: string
+  ): Promise<{ ok: boolean; reason?: string }> => {
+    if (!isSystemAdmin(currentUser)) {
+      return { ok: false, reason: 'Chỉ Admin hoặc Co-Admin mới có quyền xóa hồ sơ!' };
+    }
+
+    const res = await deleteRegistrationAtomic(registrationId);
+    if (!res.ok) {
+      return { ok: false, reason: res.reason };
+    }
+
+    if (Array.isArray(res.list)) {
+      const sorted = [...res.list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      setRegistrations(sorted);
+      localStorage.setItem('ncttx_staff_registrations', JSON.stringify(sorted));
+    }
+
+    return { ok: true };
+  };
+
   // Handler: Sync staff roster directly from Google Sheet (Sheet "👥 Nhân sự điểm bán")
   const handleSyncStaffFromSheet = async (isSilent = false) => {
     try {
@@ -1540,8 +1807,21 @@ export function App() {
     });
   };
 
-  // IF NOT LOGGED IN: DISPLAY ONLY THE STANDALONE LOGIN GATE!
+  // IF NOT LOGGED IN: DISPLAY REGISTRATION PORTAL OR STANDALONE LOGIN GATE!
   if (!currentUser) {
+    if (showRegistrationPortal) {
+      return (
+        <StaffRegistrationPortal
+          lines={lines}
+          existingDepartments={staffList.map(s => s.department).filter(Boolean)}
+          registrations={registrations}
+          initialTab={registrationInitialTab}
+          onSubmitRegistration={handleSubmitRegistration}
+          onBackToLogin={handleCloseRegistrationPortal}
+        />
+      );
+    }
+
     return (
       <LoginModal
         isOpen={true}
@@ -1553,6 +1833,8 @@ export function App() {
         onLogout={() => setCurrentUser(null)}
         userPasswords={userPasswords}
         onUpdatePassword={handleUpdatePassword}
+        onOpenRegistration={handleOpenRegistrationPortal}
+        prefillUserId={prefillLoginId}
       />
     );
   }
@@ -1594,6 +1876,11 @@ export function App() {
         onRefreshCloud={handleRefreshCloudData}
         isRefreshingCloud={isRefreshingCloud}
         onSyncStaffFromSheet={handleSyncStaffFromSheet}
+        registrations={registrations}
+        deletedStaffIds={deletedStaffIds}
+        onApproveRegistration={handleApproveRegistration}
+        onRejectRegistration={handleRejectRegistration}
+        onDeleteRegistration={handleDeleteRegistration}
         notifications={notifications}
         onMarkNotificationAsRead={handleMarkNotificationAsRead}
         onMarkAllNotificationsAsRead={handleMarkAllNotificationsAsRead}

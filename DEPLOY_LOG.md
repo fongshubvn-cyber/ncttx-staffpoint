@@ -1,5 +1,11 @@
 # 📋 Nhật Ký Triển Khai (Deploy Log) - NCTTX Staffpoint
 
+## 🚀 [v1.050] - 24/12/2026 13:00
+* **Mô tả:** Thêm cổng đăng ký nhân sự mới (/dang-ky), tra cứu hồ sơ và quy trình Admin / Co-Admin phê duyệt cấp mã nhân sự (đồng bộ Firestore realtime)
+* **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.
+
+---
+
 ## 🚀 [v1.049] - 07/12/2026 10:42
 * **Mô tả:** Đổi tên App thành Nhà của Thời Thanh Xuân và cập nhật bộ logo nền giấy trắng vàng
 * **Hạ tầng triển khai:** Tự động đồng bộ trên Vercel (Production) và GitHub Pages.

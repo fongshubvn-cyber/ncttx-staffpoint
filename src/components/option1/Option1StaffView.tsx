@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { Staff, DepartmentLine, ParameterConfig, AuthUser, SpeechType } from '../../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Staff, DepartmentLine, ParameterConfig, AuthUser, SpeechType, StaffRegistration } from '../../types';
 import { getSalaryTierBadge, calculateTotalScoreForStaff, calculateSalaryTier, calculateTotalScore, getVisibleStaffListForUser, isManagementRole, getStaffBaselineScores, getDepartmentTrackName, isSystemAdmin } from '../../utils/calculator';
+import { RegistrationApprovalPanel, ApproveRegistrationPayload } from '../RegistrationApprovalPanel';
 import { 
   Users, 
   Search, 
@@ -16,7 +17,9 @@ import {
   Key,
   ClipboardCheck,
   BookOpen,
-  RefreshCw
+  RefreshCw,
+  UserPlus,
+  BellRing
 } from 'lucide-react';
 
 interface Option1StaffViewProps {
@@ -32,6 +35,19 @@ interface Option1StaffViewProps {
   onOpenIncidentModal?: (targetId?: string, type?: 'ghi_nhan' | 'vi_pham') => void;
   onOpenAdminPasswordModal?: (targetId?: string) => void;
   onSyncStaffFromSheet?: () => Promise<void>;
+  registrations?: StaffRegistration[];
+  deletedStaffIds?: string[];
+  onApproveRegistration?: (
+    registration: StaffRegistration,
+    payload: ApproveRegistrationPayload
+  ) => Promise<{ ok: boolean; reason?: string; usedDefaultPassword?: boolean }>;
+  onRejectRegistration?: (
+    registration: StaffRegistration,
+    reason: string
+  ) => Promise<{ ok: boolean; reason?: string }>;
+  onDeleteRegistration?: (registrationId: string) => Promise<{ ok: boolean; reason?: string }>;
+  initialSection?: 'roster' | 'approvals';
+  onSectionChange?: (section: 'roster' | 'approvals') => void;
 }
 
 export const Option1StaffView: React.FC<Option1StaffViewProps> = ({
@@ -47,7 +63,31 @@ export const Option1StaffView: React.FC<Option1StaffViewProps> = ({
   onOpenIncidentModal,
   onOpenAdminPasswordModal,
   onSyncStaffFromSheet,
+  registrations = [],
+  deletedStaffIds = [],
+  onApproveRegistration,
+  onRejectRegistration,
+  onDeleteRegistration,
+  initialSection = 'roster',
+  onSectionChange,
 }) => {
+  const [activeSection, setActiveSection] = useState<'roster' | 'approvals'>(initialSection);
+
+  useEffect(() => {
+    setActiveSection(initialSection);
+  }, [initialSection]);
+
+  const handleChangeSection = (section: 'roster' | 'approvals') => {
+    setActiveSection(section);
+    if (onSectionChange) onSectionChange(section);
+  };
+
+  const pendingRegistrationsCount = useMemo(
+    () => registrations.filter((r) => r.status === 'pending').length,
+    [registrations]
+  );
+
+  const canManageApprovals = Boolean(isSystemAdmin(currentUser) && onApproveRegistration && onRejectRegistration && onDeleteRegistration);
   const [showAddModal, setShowAddModal] = useState(false);
   const [isSyncingSheet, setIsSyncingSheet] = useState(false);
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
@@ -318,6 +358,83 @@ export const Option1StaffView: React.FC<Option1StaffViewProps> = ({
 
   return (
     <div className="space-y-6 pb-12">
+      {/* Admin / Co-Admin Section Switcher: Danh Sách Nhân Sự vs Duyệt Đăng Ký Mới */}
+      {canManageApprovals && (
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => handleChangeSection('roster')}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeSection === 'roster'
+                  ? 'bg-[#1B4332] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Danh sách nhân sự ({staffList.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChangeSection('approvals')}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap relative ${
+                activeSection === 'approvals'
+                  ? 'bg-amber-500 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-amber-50'
+              }`}
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Duyệt đăng ký mới</span>
+              {pendingRegistrationsCount > 0 && (
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none ${
+                    activeSection === 'approvals'
+                      ? 'bg-white text-amber-700'
+                      : 'bg-amber-500 text-white animate-pulse'
+                  }`}
+                >
+                  {pendingRegistrationsCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {activeSection === 'roster' && pendingRegistrationsCount > 0 && (
+            <button
+              type="button"
+              onClick={() => handleChangeSection('approvals')}
+              className="w-full p-3.5 bg-amber-50 hover:bg-amber-100/90 border border-amber-300 rounded-2xl flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs"
+            >
+              <div className="flex items-center gap-2.5 text-xs text-amber-950 font-bold">
+                <span className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <BellRing className="w-4 h-4" />
+                </span>
+                <span>
+                  Có <strong>{pendingRegistrationsCount}</strong> hồ sơ nhân sự mới đang chờ Admin / Co-Admin phê duyệt!
+                </span>
+              </div>
+              <span className="text-xs font-black text-amber-800 shrink-0 underline">
+                Xem & Duyệt →
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {canManageApprovals && activeSection === 'approvals' ? (
+        <RegistrationApprovalPanel
+          registrations={registrations}
+          staffList={staffList}
+          deletedStaffIds={deletedStaffIds}
+          lines={lines}
+          params={params}
+          currentUser={currentUser}
+          onApprove={onApproveRegistration!}
+          onReject={onRejectRegistration!}
+          onDelete={onDeleteRegistration!}
+        />
+      ) : (
+      <>
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
         <div>
@@ -1079,6 +1196,8 @@ export const Option1StaffView: React.FC<Option1StaffViewProps> = ({
             </form>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

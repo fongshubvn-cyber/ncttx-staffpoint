@@ -1,13 +1,13 @@
 import React from 'react';
 import { AuthUser } from '../types';
-import { 
-  LayoutDashboard, 
-  HeartHandshake, 
-  Users, 
-  Sparkles, 
-  BarChart3, 
-  ShieldCheck, 
-  Smile, 
+import {
+  LayoutDashboard,
+  HeartHandshake,
+  Users,
+  Sparkles,
+  BarChart3,
+  ShieldCheck,
+  Smile,
   Smartphone,
   Leaf,
   UserCheck,
@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isSuperAdmin = isSystemAdmin(currentUser);
 
   // Calculate notifications for recipient user (targetId === currentUser.id)
-  const recipientNotifCount = currentUser 
+  const recipientNotifCount = currentUser
     ? incidents.filter(i => i.targetId === currentUser.id && (i.type === 'vi_pham' || i.status === 'Đã duyệt')).length
     : 0;
 
@@ -88,10 +88,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       {/* Top Mobile Header Bar (Forest Green Brand Header) */}
       <header className="sticky top-0 z-40 bg-[#1B4332] text-white px-4 py-3 shadow-md border-b border-[#2D6A4F]">
-        
+
         {/* Top Status & Dedicated Auth Button System */}
         <div className="flex flex-wrap items-center justify-between text-[11px] text-emerald-100 font-bold pb-2 border-b border-[#2D6A4F]/60 mb-2 gap-2">
-          
+
           {/* User Account Status Pill & Cloud Status Indicator */}
           <div className="flex items-center space-x-1.5">
             <div className="flex items-center space-x-1.5 truncate bg-[#112d22] px-2.5 py-1 rounded-full border border-[#2D6A4F]">
@@ -108,14 +108,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Cloud Realtime Status Indicator */}
-            <div 
-              className={`flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full font-extrabold border ${
-                cloudSyncInfo.status === 'error'
+            <div
+              className={`flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full font-extrabold border ${cloudSyncInfo.status === 'error'
                   ? 'bg-rose-950 text-rose-300 border-rose-500 animate-bounce'
                   : cloudSyncInfo.status === 'connected'
-                  ? 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
-                  : 'bg-amber-950 text-amber-300 border-amber-500/40'
-              }`}
+                    ? 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
+                    : 'bg-amber-950 text-amber-300 border-amber-500/40'
+                }`}
               title={
                 cloudSyncInfo.status === 'error'
                   ? `Lỗi kết nối Firestore: ${cloudSyncInfo.errorDetails}`
@@ -201,16 +200,16 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Brand Header Title & Role Switcher */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2.5 min-w-0">
-            <img 
-              src="./app-icon.png?v=2" 
-              alt="Logo Nhà của Thời Thanh Xuân" 
-              className="w-10 h-10 object-cover rounded-2xl shadow-md shrink-0 border border-amber-200/80" 
+            <img
+              src="./app-icon.png?v=2"
+              alt="Logo Nhà của Thời Thanh Xuân"
+              className="w-10 h-10 object-cover rounded-2xl shadow-md shrink-0 border border-amber-200/80"
             />
             <div className="min-w-0">
               <h1 className="font-black text-base sm:text-lg tracking-tight text-white flex items-center space-x-1.5 font-heading whitespace-nowrap">
                 <span>Nhà của Thời Thanh Xuân</span>
                 <span className="text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#52B788] text-[#1B4332] shrink-0 shadow-sm">
-                  v1.049
+                  v1.050
                 </span>
               </h1>
               <p className="text-xs text-emerald-100 font-semibold italic whitespace-nowrap truncate">
@@ -232,11 +231,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center py-2 rounded-2xl transition-all relative ${
-                  isActive
+                className={`flex flex-col items-center justify-center py-2 rounded-2xl transition-all relative ${isActive
                     ? 'text-[#1B4332] font-black bg-[#52B788] shadow-md scale-105'
                     : 'text-white font-bold hover:bg-[#2D6A4F]/60'
-                }`}
+                  }`}
               >
                 <Icon className={`w-5 h-5 mb-0.5 ${isActive ? 'text-[#1B4332] stroke-[2.5]' : 'text-white stroke-[2]'}`} />
                 <span className="text-[11px] font-heading font-black tracking-tight">{item.label}</span>
